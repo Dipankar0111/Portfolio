@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #050505;
+    --ink-ivory: #eae6df;
+    --ink-muted: #777777;
+    --ink-subtle: #444444;
+    --border-hairline: rgba(234, 230, 223, 0.12);
+  }
+
+  html {
+    background-color: #050505;
+    color: #eae6df;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #050505;
+  }
+}
+
+.font-bodoni {
+  font-family: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+}
+
+.font-mono-ui {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+/* Subtle editorial vignette over the obsidian canvas */
+.hero-vignette {
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 48%,
+    rgba(5, 5, 5, 0) 35%,
+    rgba(5, 5, 5, 0.72) 100%
+  );
+}
