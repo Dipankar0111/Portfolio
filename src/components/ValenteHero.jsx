@@ -1,0 +1,727 @@
+import { useEffect, useRef } from 'react';
+import { CONFIG } from '../data/portfolio';
+
+const VERTEX_SHADER_SRC = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec3 aTargetPos;
+layout(location = 1) in vec3 aScatterPos;
+layout(location = 2) in vec3 aNormal;
+layout(location = 3) in float aLuminance;
+layout(location = 4) in float aSize;
+layout(location = 5) in vec3 aDisplacement;
+
+uniform float uTime;
+uniform float uAssembly;
+uniform float uDpr;
+uniform float uAspect;
+uniform vec2 uTilt;
+uniform vec2 uLightPos;
+uniform vec4 uRipples[4];
+
+out float vBrightness;
+out float vHighlight;
+
+mat3 rotateY(float a) {
+  float c = cos(a), s = sin(a);
+  return mat3(c, 0.0, s, 0.0, 1.0, 0.0, -s, 0.0, c);
+}
+
+mat3 rotateX(float a) {
+  float c = cos(a), s = sin(a);
+  return mat3(1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c);
+}
+
+void main() {
+  // Smooth cubic ease-out assembly from scattered 3D cloud
+  float ease = 1.0 - pow(1.0 - clamp(uAssembly, 0.0, 1.0), 3.0);
+  vec3 pos = mix(aScatterPos, aTargetPos, ease);
+
+  // Add elastic spring-damper hole-punch displacement
+  pos += aDisplacement;
+
+  // Click ripple shockwaves (ring buffer of 4)
+  float rippleBoost = 0.0;
+  for (int i = 0; i < 4; i++) {
+    vec4 rip = uRipples[i];
+    if (rip.z > 0.0) {
+      float age = uTime - rip.z;
+      if (age >= 0.0 && age < 2.2) {
+        float dist = length(pos.xy - rip.xy);
+        float radius = age * 1.15;
+        float band = exp(-pow((dist - radius) * 9.5, 2.0));
+        float decay = 1.0 - age / 2.2;
+        float wave = sin((dist - radius) * 28.0) * band * decay;
+        pos.z += wave * 0.14;
+        pos.xy += normalize(pos.xy - rip.xy + 0.0001) * wave * 0.035;
+        rippleBoost += band * decay * 0.85;
+      }
+    }
+  }
+
+  // Subtle ambient breathing
+  pos.y += sin(uTime * 0.85 + pos.x * 2.2) * 0.004 * ease;
+
+  // Cursor-driven head turn around center pivot
+  mat3 rot = rotateY(uTilt.x) * rotateX(uTilt.y);
+  vec3 pivot = vec3(0.0, -0.05, 0.0);
+  vec3 rotatedPos = rot * (pos - pivot) + pivot;
+  vec3 rotatedNormal = normalize(rot * aNormal);
+
+  // Dynamic cursor point-light relighting
+  vec3 lightVec = vec3(uLightPos.x, uLightPos.y, 0.65) - rotatedPos;
+  float lightDist = length(lightVec);
+  vec3 lightDir = lightVec / max(lightDist, 0.001);
+  float diff = max(dot(rotatedNormal, lightDir), 0.0);
+  float attenuation = 1.0 / (1.0 + lightDist * lightDist * 1.45);
+  float cursorLight = diff * attenuation * 1.35;
+
+  // Perspective projection
+  float camZ = 2.15;
+  float zDepth = camZ - rotatedPos.z;
+  vec2 projected = rotatedPos.xy / zDepth;
+  projected.x /= uAspect;
+
+  gl_Position = vec4(projected * 1.65, -rotatedPos.z * 0.25, 1.0);
+
+  float dispMag = length(aDisplacement);
+  gl_PointSize = clamp(aSize * uDpr * (1.55 / zDepth) * (1.0 + rippleBoost * 0.45), 1.0, 6.0);
+
+  vBrightness = clamp(aLuminance * 0.78 + cursorLight * 0.55 + rippleBoost * 0.65 - dispMag * 0.35, 0.08, 1.35);
+  vHighlight = clamp(cursorLight * 0.7 + rippleBoost * 0.6, 0.0, 1.0);
+}
+`;
+
+const FRAGMENT_SHADER_SRC = `#version 300 es
+precision mediump float;
+
+in float vBrightness;
+in float vHighlight;
+
+out vec4 fragColor;
+
+void main() {
+  vec2 coord = gl_PointCoord - vec2(0.5);
+  float r = length(coord);
+  if (r > 0.5) discard;
+
+  // Soft circular light-point falloff
+  float alpha = smoothstep(0.5, 0.08, r) * clamp(vBrightness, 0.0, 1.0);
+  vec3 baseIvory = vec3(0.918, 0.902, 0.875); // #EAE6DF
+  vec3 warmPeak = vec3(1.0, 0.988, 0.965);
+  vec3 color = mix(baseIvory, warmPeak, vHighlight);
+
+  fragColor = vec4(color * vBrightness, alpha * 0.92);
+}
+`;
+
+/**
+ * Generates a high-detail procedural chiaroscuro portrait bust (luminance + depth)
+ * on an offscreen 2D canvas so the WebGL2 point cloud works immediately with zero external assets.
+ */
+function generateProceduralPortrait(size = 384) {
+  const lumCanvas = document.createElement('canvas');
+  lumCanvas.width = size;
+  lumCanvas.height = size;
+  const lCtx = lumCanvas.getContext('2d');
+
+  const depthCanvas = document.createElement('canvas');
+  depthCanvas.width = size;
+  depthCanvas.height = size;
+  const dCtx = depthCanvas.getContext('2d');
+
+  const lImg = lCtx.createImageData(size, size);
+  const dImg = dCtx.createImageData(size, size);
+
+  // Deterministic pseudo-noise for organic hair/beard stipple
+  const hash = (x, y) => {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  };
+
+  const smoothNoise = (x, y) => {
+    const ix = Math.floor(x);
+    const iy = Math.floor(y);
+    const fx = x - ix;
+    const fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash(ix, iy);
+    const b = hash(ix + 1, iy);
+    const c = hash(ix, iy + 1);
+    const d = hash(ix + 1, iy + 1);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  };
+
+  for (let py = 0; py < size; py++) {
+    for (let px = 0; px < size; px++) {
+      // Normalized coords: x in [-1, 1], y in [-1, 1] (+y up)
+      const x = (px / size) * 2 - 1;
+      const y = 1 - (py / size) * 2;
+
+      let depth = 0;
+      let lum = 0;
+
+      // 1. Shoulders & collar silhouette (lower half)
+      const shoulderY = y + 0.72;
+      const shoulderEllipse = (x * x) / 0.88 + (shoulderY * shoulderY) / 0.24;
+      if (shoulderEllipse < 1.0 && y < -0.35) {
+        const sDepth = Math.sqrt(Math.max(0, 1 - shoulderEllipse)) * 0.36;
+        depth = Math.max(depth, sDepth);
+        const rim = Math.pow(1 - Math.abs(shoulderEllipse - 0.82) * 3.0, 2);
+        lum = Math.max(lum, 0.14 + sDepth * 0.45 + Math.max(0, rim) * 0.28);
+      }
+
+      // 2. Neck column
+      const neckX = x / 0.19;
+      const neckY = (y + 0.38) / 0.24;
+      if (Math.abs(neckX) < 1.0 && y < -0.14 && y > -0.62) {
+        const nDepth = Math.sqrt(Math.max(0, 1 - neckX * neckX)) * 0.38;
+        depth = Math.max(depth, nDepth);
+        lum = Math.max(lum, 0.2 + nDepth * 0.45);
+      }
+
+      // 3. Head cranium + jawline
+      const headY = (y - 0.04) / 0.42;
+      const jawTaper = y < 0.02 ? 1.0 - Math.max(0, -y) * 0.35 : 1.0;
+      const headX = x / (0.31 * jawTaper);
+      const headR2 = headX * headX + headY * headY;
+
+      if (headR2 < 1.0) {
+        let z = Math.sqrt(1.0 - headR2) * 0.65;
+
+        // Brow ridge
+        const brow = Math.exp(-Math.pow((y - 0.14) / 0.06, 2) - Math.pow(x / 0.22, 2));
+        z += brow * 0.09;
+
+        // Eye sockets (recessed)
+        const leftEye = Math.exp(-Math.pow((x + 0.105) / 0.055, 2) - Math.pow((y - 0.065) / 0.036, 2));
+        const rightEye = Math.exp(-Math.pow((x - 0.105) / 0.055, 2) - Math.pow((y - 0.065) / 0.036, 2));
+        z -= (leftEye + rightEye) * 0.11;
+
+        // Nose bridge & tip
+        const noseBridge = Math.exp(-Math.pow(x / 0.036, 2) - Math.pow((y - 0.01) / 0.12, 2));
+        const noseTip = Math.exp(-Math.pow(x / 0.048, 2) - Math.pow((y + 0.085) / 0.045, 2));
+        z += noseBridge * 0.14 + noseTip * 0.16;
+
+        // Cheekbones
+        const leftCheek = Math.exp(-Math.pow((x + 0.14) / 0.08, 2) - Math.pow((y + 0.04) / 0.07, 2));
+        const rightCheek = Math.exp(-Math.pow((x - 0.14) / 0.08, 2) - Math.pow((y + 0.04) / 0.07, 2));
+        z += (leftCheek + rightCheek) * 0.08;
+
+        // Lips & mouth recess
+        const mouth = Math.exp(-Math.pow(x / 0.085, 2) - Math.pow((y + 0.175) / 0.022, 2));
+        z -= mouth * 0.045;
+
+        // Chin prominence
+        const chin = Math.exp(-Math.pow(x / 0.09, 2) - Math.pow((y + 0.28) / 0.06, 2));
+        z += chin * 0.075;
+
+        depth = Math.max(depth, z);
+
+        // Chiaroscuro key light from upper-right + subtle rim light
+        const keyLight = Math.max(0, 0.55 + x * 0.45 + y * 0.35 + z * 0.55);
+        const rim = Math.pow(headR2, 2.2) * 0.45;
+        let faceLum = 0.22 + keyLight * 0.48 + rim;
+
+        // Darken eye sockets & mouth crease for realistic contrast
+        faceLum -= (leftEye + rightEye) * 0.38;
+        faceLum -= mouth * 0.24;
+
+        // Beard stipple texture on lower jaw
+        if (y < -0.11) {
+          const beardMask = Math.min(1, (-0.11 - y) * 5.0) * (1 - Math.exp(-Math.pow(x / 0.09, 2) - Math.pow((y + 0.17) / 0.045, 2)) * 0.5);
+          const stipple = hash(px * 0.85, py * 0.85);
+          faceLum = faceLum * (1 - beardMask * 0.38) + stipple * beardMask * 0.34;
+        }
+
+        lum = Math.max(lum, faceLum);
+      }
+
+      // 4. Tousled hair crown above forehead
+      const hairY = (y - 0.27) / 0.28;
+      const hairX = x / 0.35;
+      const hairNoise = smoothNoise(px * 0.055, py * 0.055) * 0.24 + smoothNoise(px * 0.14, py * 0.14) * 0.12;
+      const hairField = hairX * hairX + hairY * hairY - hairNoise;
+      if (hairField < 1.0 && y > 0.08) {
+        const hDepth = Math.sqrt(Math.max(0, 1.0 - hairField * 0.85)) * 0.68;
+        depth = Math.max(depth, hDepth);
+        const strand = hash(px * 0.9, py * 0.45);
+        const crownRim = Math.exp(-Math.pow(hairField - 0.82, 2) * 18.0) * 0.6;
+        const hairLum = (0.18 + strand * 0.45 + crownRim) * (0.65 + y * 0.4);
+        lum = Math.max(lum, hairLum);
+      }
+
+      const idx = (py * size + px) * 4;
+      const lByte = Math.max(0, Math.min(255, Math.round(lum * 255)));
+      const dByte = Math.max(0, Math.min(255, Math.round(depth * 255)));
+
+      lImg.data[idx] = lByte;
+      lImg.data[idx + 1] = lByte;
+      lImg.data[idx + 2] = lByte;
+      lImg.data[idx + 3] = lByte > 10 ? 255 : 0;
+
+      dImg.data[idx] = dByte;
+      dImg.data[idx + 1] = dByte;
+      dImg.data[idx + 2] = dByte;
+      dImg.data[idx + 3] = 255;
+    }
+  }
+
+  lCtx.putImageData(lImg, 0, 0);
+  dCtx.putImageData(dImg, 0, 0);
+  return { lumData: lImg.data, depthData: dImg.data, width: size, height: size };
+}
+
+function loadImagePixels(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const size = 384;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, size, size);
+      resolve({ data: ctx.getImageData(0, 0, size, size).data, width: size, height: size });
+    };
+    img.onerror = reject;
+    img.src = url;
+  });
+}
+
+function compileShader(gl, type, src) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, src);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    const info = gl.getShaderInfoLog(shader);
+    gl.deleteShader(shader);
+    throw new Error(`WebGL2 Shader error: ${info}`);
+  }
+  return shader;
+}
+
+export default function ValenteHero() {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const gl = canvas.getContext('webgl2', {
+      alpha: true,
+      antialias: false,
+      premultipliedAlpha: false,
+      powerPreference: 'high-performance',
+    });
+    if (!gl) return;
+
+    let rafId = 0;
+    let disposed = false;
+
+    const program = gl.createProgram();
+    const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER_SRC);
+    const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER_SRC);
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    gl.deleteShader(vs);
+    gl.deleteShader(fs);
+
+    const uTime = gl.getUniformLocation(program, 'uTime');
+    const uAssembly = gl.getUniformLocation(program, 'uAssembly');
+    const uDpr = gl.getUniformLocation(program, 'uDpr');
+    const uAspect = gl.getUniformLocation(program, 'uAspect');
+    const uTilt = gl.getUniformLocation(program, 'uTilt');
+    const uLightPos = gl.getUniformLocation(program, 'uLightPos');
+    const uRipples = gl.getUniformLocation(program, 'uRipples');
+
+    // Pointer & physics state
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false };
+    const ripples = new Float32Array(16); // 4 vec4s (x, y, startTime, 0)
+    let rippleIdx = 0;
+
+    let vao = null;
+    let dispBuffer = null;
+    let staticBuffers = [];
+    let count = 0;
+    let targetPos = null;
+    let disp = null;
+    let vel = null;
+    let startTime = performance.now();
+
+    async function initPointCloud() {
+      let lumData;
+      let depthData;
+      let w;
+      let h;
+
+      if (CONFIG.portraitUrl) {
+        try {
+          const lumImg = await loadImagePixels(CONFIG.portraitUrl);
+          lumData = lumImg.data;
+          w = lumImg.width;
+          h = lumImg.height;
+          if (CONFIG.depthMapUrl) {
+            const depthImg = await loadImagePixels(CONFIG.depthMapUrl);
+            depthData = depthImg.data;
+          } else {
+            depthData = lumData;
+          }
+        } catch {
+          const proc = generateProceduralPortrait(384);
+          lumData = proc.lumData;
+          depthData = proc.depthData;
+          w = proc.width;
+          h = proc.height;
+        }
+      } else {
+        const proc = generateProceduralPortrait(384);
+        lumData = proc.lumData;
+        depthData = proc.depthData;
+        w = proc.width;
+        h = proc.height;
+      }
+
+      if (disposed) return;
+
+      const maxPoints = CONFIG.particleCount || 108000;
+      targetPos = new Float32Array(maxPoints * 3);
+      const scatterPos = new Float32Array(maxPoints * 3);
+      const normals = new Float32Array(maxPoints * 3);
+      const luminance = new Float32Array(maxPoints);
+      const sizes = new Float32Array(maxPoints);
+      disp = new Float32Array(maxPoints * 3);
+      vel = new Float32Array(maxPoints * 3);
+
+      const getDepth = (ix, iy) => {
+        const cx = Math.max(0, Math.min(w - 1, ix));
+        const cy = Math.max(0, Math.min(h - 1, iy));
+        const i = (cy * w + cx) * 4;
+        return (depthData[i] * 0.299 + depthData[i + 1] * 0.587 + depthData[i + 2] * 0.114) / 255;
+      };
+
+      let idx = 0;
+      let attempts = 0;
+      const maxAttempts = maxPoints * 12;
+
+      while (idx < maxPoints && attempts < maxAttempts) {
+        attempts++;
+        const px = Math.floor(Math.random() * w);
+        const py = Math.floor(Math.random() * h);
+        const pIdx = (py * w + px) * 4;
+        const alpha = lumData[pIdx + 3] / 255;
+        if (alpha < 0.08) continue;
+
+        const lum = (lumData[pIdx] * 0.299 + lumData[pIdx + 1] * 0.587 + lumData[pIdx + 2] * 0.114) / 255;
+        // Importance sampling: denser points on brighter facial relief
+        if (Math.random() > Math.pow(lum, 0.72) * 1.12) continue;
+
+        const d = getDepth(px, py);
+        const dx = getDepth(px + 2, py) - getDepth(px - 2, py);
+        const dy = getDepth(px, py - 2) - getDepth(px, py + 2);
+
+        // Map to normalized portrait space anchored toward bottom-center
+        const nx = (px / w) * 2 - 1 + (Math.random() - 0.5) * 0.005;
+        const ny = 1 - (py / h) * 2 + (Math.random() - 0.5) * 0.005;
+
+        targetPos[idx * 3] = nx * 0.72;
+        targetPos[idx * 3 + 1] = ny * 0.72 - 0.14;
+        targetPos[idx * 3 + 2] = d * 0.42 - 0.12;
+
+        // Scattered 3D intro positions
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        const rad = 0.85 + Math.random() * 1.65;
+        scatterPos[idx * 3] = Math.sin(phi) * Math.cos(theta) * rad;
+        scatterPos[idx * 3 + 1] = Math.sin(phi) * Math.sin(theta) * rad;
+        scatterPos[idx * 3 + 2] = Math.cos(phi) * rad - 0.4;
+
+        // Surface normal from depth gradient
+        const nLen = Math.hypot(-dx * 3.5, -dy * 3.5, 1.0) || 1.0;
+        normals[idx * 3] = (-dx * 3.5) / nLen;
+        normals[idx * 3 + 1] = (-dy * 3.5) / nLen;
+        normals[idx * 3 + 2] = 1.0 / nLen;
+
+        luminance[idx] = lum;
+        sizes[idx] = 1.0 + Math.random() * 1.35;
+        idx++;
+      }
+
+      count = idx;
+
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
+
+      const bindStatic = (location, data, size, bufCount) => {
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, bufCount * size), gl.STATIC_DRAW);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, size, gl.FLOAT, false, 0, 0);
+        staticBuffers.push(buf);
+      };
+
+      bindStatic(0, targetPos, 3, count);
+      bindStatic(1, scatterPos, 3, count);
+      bindStatic(2, normals, 3, count);
+      bindStatic(3, luminance, 1, count);
+      bindStatic(4, sizes, 1, count);
+
+      dispBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, dispBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, disp.subarray(0, count * 3), gl.DYNAMIC_DRAW);
+      gl.enableVertexAttribArray(5);
+      gl.vertexAttribPointer(5, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindVertexArray(null);
+      startTime = performance.now();
+    }
+
+    const handleResize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    };
+
+    const toWorldPointer = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+      return { nx, ny };
+    };
+
+    const handlePointerMove = (e) => {
+      const { nx, ny } = toWorldPointer(e.clientX, e.clientY);
+      pointer.targetX = nx;
+      pointer.targetY = ny;
+      pointer.active = true;
+    };
+
+    const handlePointerLeave = () => {
+      pointer.active = false;
+      pointer.targetX = 0;
+      pointer.targetY = 0;
+    };
+
+    const handlePointerDown = (e) => {
+      const { nx, ny } = toWorldPointer(e.clientX, e.clientY);
+      const aspect = canvas.width / Math.max(1, canvas.height);
+      const worldX = (nx * aspect) / 1.65 * 2.05;
+      const worldY = (ny / 1.65) * 2.05;
+      const nowSec = (performance.now() - startTime) * 0.001;
+      const base = rippleIdx * 4;
+      ripples[base] = worldX;
+      ripples[base + 1] = worldY;
+      ripples[base + 2] = nowSec;
+      ripples[base + 3] = 1.0;
+      rippleIdx = (rippleIdx + 1) % 4;
+    };
+
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('pointerleave', handlePointerLeave);
+    canvas.addEventListener('pointerdown', handlePointerDown);
+
+    initPointCloud();
+
+    const render = (now) => {
+      if (disposed) return;
+      rafId = requestAnimationFrame(render);
+
+      const elapsed = (now - startTime) * 0.001;
+      const assembly = Math.min(1.0, elapsed / 1.85);
+
+      // Smooth exponential damping for cursor tracking
+      pointer.x += (pointer.targetX - pointer.x) * 0.075;
+      pointer.y += (pointer.targetY - pointer.y) * 0.075;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const aspect = canvas.width / Math.max(1, canvas.height);
+
+      // Convert cursor to portrait world space for hole-punch physics
+      const cursorWorldX = (pointer.x * aspect) / 1.65 * 2.05;
+      const cursorWorldY = (pointer.y / 1.65) * 2.05;
+      const holeRadius = 0.21;
+      const holeRadiusSq = holeRadius * holeRadius;
+
+      if (vao && count > 0) {
+        // Spring-damper hole-punch + elastic wobble heal
+        const stiffness = 0.088;
+        const damping = 0.855;
+        const pushStrength = 0.048;
+
+        for (let i = 0; i < count; i++) {
+          const i3 = i * 3;
+          const dxp = disp[i3];
+          const dyp = disp[i3 + 1];
+          const dzp = disp[i3 + 2];
+
+          const px = targetPos[i3] + dxp;
+          const py = targetPos[i3 + 1] + dyp;
+
+          let inHole = false;
+          if (pointer.active) {
+            const rx = px - cursorWorldX;
+            const ry = py - cursorWorldY;
+            const distSq = rx * rx + ry * ry;
+            if (distSq < holeRadiusSq && distSq > 1e-6) {
+              inHole = true;
+              const dist = Math.sqrt(distSq);
+              const force = (1.0 - dist / holeRadius) * pushStrength;
+              vel[i3] += (rx / dist) * force;
+              vel[i3 + 1] += (ry / dist) * force;
+              vel[i3 + 2] -= force * 1.15;
+            }
+          }
+
+          if (
+            inHole ||
+            Math.abs(dxp) > 1e-4 ||
+            Math.abs(dyp) > 1e-4 ||
+            Math.abs(dzp) > 1e-4 ||
+            Math.abs(vel[i3]) > 1e-4 ||
+            Math.abs(vel[i3 + 1]) > 1e-4 ||
+            Math.abs(vel[i3 + 2]) > 1e-4
+          ) {
+            vel[i3] = (vel[i3] - dxp * stiffness) * damping;
+            vel[i3 + 1] = (vel[i3 + 1] - dyp * stiffness) * damping;
+            vel[i3 + 2] = (vel[i3 + 2] - dzp * stiffness) * damping;
+
+            disp[i3] += vel[i3];
+            disp[i3 + 1] += vel[i3 + 1];
+            disp[i3 + 2] += vel[i3 + 2];
+          }
+        }
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, dispBuffer);
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, disp.subarray(0, count * 3));
+
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+        gl.useProgram(program);
+        gl.uniform1f(uTime, elapsed);
+        gl.uniform1f(uAssembly, assembly);
+        gl.uniform1f(uDpr, dpr);
+        gl.uniform1f(uAspect, aspect);
+        // ±14 deg Y, ±8 deg X
+        gl.uniform2f(uTilt, pointer.x * 0.244, -pointer.y * 0.139);
+        gl.uniform2f(uLightPos, cursorWorldX, cursorWorldY);
+        gl.uniform4fv(uRipples, ripples);
+
+        gl.bindVertexArray(vao);
+        gl.drawArrays(gl.POINTS, 0, count);
+        gl.bindVertexArray(null);
+      }
+    };
+
+    rafId = requestAnimationFrame(render);
+
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerleave', handlePointerLeave);
+      canvas.removeEventListener('pointerdown', handlePointerDown);
+      staticBuffers.forEach((b) => gl.deleteBuffer(b));
+      if (dispBuffer) gl.deleteBuffer(dispBuffer);
+      if (vao) gl.deleteVertexArray(vao);
+      gl.deleteProgram(program);
+    };
+  }, []);
+
+  return (
+    <section
+      id="hero"
+      className="relative h-[100dvh] w-full overflow-hidden bg-[#050505] select-none"
+    >
+      {/* Top Navigation Bar (z-30) */}
+      <header className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 py-4 md:px-7 md:py-4 bg-gradient-to-b from-[#050505]/90 via-[#050505]/50 to-transparent">
+        <a
+          href="#hero"
+          className="flex items-center gap-2.5 text-[10px] md:text-[11px] uppercase tracking-[0.11em] font-mono-ui"
+        >
+          {/* 3x2 6-dot grid mark */}
+          <span
+            aria-hidden="true"
+            className="grid grid-cols-3 gap-[2px] opacity-80"
+          >
+            {Array.from({ length: 6 }).map((_, i) => (
+              <span key={i} className="h-[2.5px] w-[2.5px] rounded-full bg-[#EAE6DF]" />
+            ))}
+          </span>
+          <span className="font-semibold text-[#EAE6DF]">{CONFIG.brandName}</span>
+          <span className="text-[#555555]">/</span>
+          <span className="hidden sm:inline text-[#777777]">{CONFIG.roleSubtitle}</span>
+        </a>
+
+        <nav className="flex items-center gap-5 md:gap-7 text-[10px] md:text-[11px] uppercase tracking-[0.1em] font-mono-ui">
+          <a
+            href="#projects"
+            className="text-[#9A9A9A] hover:text-[#EAE6DF] transition-colors"
+          >
+            WORK<sup className="ml-0.5 text-[8px] text-[#666666]">({CONFIG.workCount})</sup>
+          </a>
+          <a
+            href="#sai-contributions"
+            className="hidden sm:inline text-[#9A9A9A] hover:text-[#EAE6DF] transition-colors"
+          >
+            S&amp;AI
+          </a>
+          <a
+            href="#about"
+            className="text-[#9A9A9A] hover:text-[#EAE6DF] transition-colors"
+          >
+            ABOUT
+          </a>
+          <a
+            href="#contact"
+            className="bg-[#EAE6DF] text-[#0A0A0A] px-3 py-1.5 font-semibold tracking-[0.09em] hover:bg-white transition-colors"
+          >
+            CONNECT ↗
+          </a>
+        </nav>
+      </header>
+
+      {/* Background Giant Bodoni Wordmark (z-10) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[8vh] md:top-[6vh] z-10 flex justify-center overflow-hidden px-2"
+      >
+        <h1 className="font-bodoni font-black uppercase text-[#EAE6DF] tracking-[-0.045em] leading-[0.84] text-[19.5vw] md:text-[18.2vw] whitespace-nowrap text-center">
+          {CONFIG.wordmark}
+        </h1>
+      </div>
+
+      {/* Foreground Raw WebGL2 Particle Portrait Canvas (z-20) */}
+      <canvas
+        ref={canvasRef}
+        aria-label="Interactive 3D depth-mapped particle portrait"
+        className="absolute inset-0 z-20 h-full w-full cursor-crosshair"
+      />
+
+      {/* Ambient Dark Vignette */}
+      <div className="hero-vignette pointer-events-none absolute inset-0 z-20" />
+
+      {/* Bottom Micro-Status Bar (z-30) */}
+      <div className="pointer-events-none absolute bottom-4 left-5 right-5 md:left-7 md:right-7 z-30 flex items-center justify-between text-[9px] md:text-[10px] uppercase tracking-[0.12em] text-[#555555] font-mono-ui">
+        <span>• {CONFIG.locationLabel}</span>
+        <span className="hidden md:inline text-[#444444]">
+          MOVE TO RELIGHT · CLICK FOR RIPPLE · SCROLL ↓
+        </span>
+        <span>• {CONFIG.availabilityLabel}</span>
+      </div>
+    </section>
+  );
+}
