@@ -7,6 +7,7 @@ import {
   SAI_CONTRIBUTIONS,
   SKILLS_MATRIX,
   SOCIETIES,
+  WORLDQUANT_ACHIEVEMENTS,
 } from '../data/portfolio';
 import {
   AwardIcon,
@@ -328,18 +329,9 @@ export default function PortfolioSections() {
             <span className="font-mono-ui text-xs text-[#9A968E] uppercase tracking-[0.08em]">
               Repository:
             </span>
-            {SAI_CONTRIBUTIONS.repoUrl ? (
-              <ExternalLink href={SAI_CONTRIBUTIONS.repoUrl}>
-                {SAI_CONTRIBUTIONS.repoName}
-              </ExternalLink>
-            ) : (
-              <span className="text-[#EAE6DF] font-medium">
-                {SAI_CONTRIBUTIONS.repoName}{' '}
-                <span className="font-mono-ui text-xs text-[#9A968E]">
-                  {SAI_CONTRIBUTIONS.repoPlaceholder}
-                </span>
-              </span>
-            )}
+            <ExternalLink href={SAI_CONTRIBUTIONS.repoUrl}>
+              {SAI_CONTRIBUTIONS.repoName}
+            </ExternalLink>
           </div>
           <div className="flex items-center gap-2">
             <GitHubIcon className="w-4 h-4 text-[#EAE6DF]" />
@@ -356,43 +348,41 @@ export default function PortfolioSections() {
           {SAI_CONTRIBUTIONS.pullRequests.map((pr) => (
             <article
               key={pr.label}
-              className="border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-6 flex flex-col justify-between gap-4"
+              className="border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-6 flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#EAE6DF]/40"
             >
               <div className="space-y-4">
-                <div className="flex items-center justify-between border-b border-[#EAE6DF]/12 pb-3">
-                  <span className="font-mono-ui text-xs uppercase tracking-[0.12em] text-[#9A968E]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE6DF]/12 pb-3">
+                  <ExternalLink
+                    href={pr.prUrl}
+                    icon={<GitHubIcon className="w-3.5 h-3.5" />}
+                    className="font-mono-ui text-xs uppercase tracking-[0.1em]"
+                  >
                     {pr.label}
+                  </ExternalLink>
+                  <span className="font-mono-ui text-[10px] text-[#9A968E]">
+                    {pr.issueTag}
                   </span>
-                  {pr.prUrl ? (
-                    <ExternalLink href={pr.prUrl} icon={<GitHubIcon className="w-3.5 h-3.5" />}>
-                      View PR
-                    </ExternalLink>
-                  ) : (
-                    <span className="font-mono-ui text-[11px] text-[#9A968E]">
-                      {pr.prPlaceholder}
-                    </span>
-                  )}
                 </div>
 
                 <div>
                   <p className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E] mb-1">
                     Task ID
                   </p>
-                  <p className="text-sm font-semibold text-[#EAE6DF]">{pr.taskId}</p>
+                  <p className="font-mono-ui text-sm font-semibold text-[#EAE6DF]">{pr.taskId}</p>
                 </div>
 
                 <div>
                   <p className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E] mb-1">
                     Code Modifications
                   </p>
-                  <p className="text-sm leading-relaxed text-[#C8C4BC]">{pr.modifications}</p>
+                  <p className="text-xs leading-relaxed text-[#C8C4BC]">{pr.modifications}</p>
                 </div>
 
                 <div>
                   <p className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E] mb-1">
                     Technical Rationale
                   </p>
-                  <p className="text-sm leading-relaxed text-[#C8C4BC]">{pr.rationale}</p>
+                  <p className="text-xs leading-relaxed text-[#C8C4BC]">{pr.rationale}</p>
                 </div>
               </div>
             </article>
@@ -488,13 +478,88 @@ export default function PortfolioSections() {
         </div>
       </section>
 
-      {/* 5. EXPERIENCE, ACHIEVEMENTS & CAMPUS SOCIETIES */}
+      {/* 5. WORLDQUANT BRAIN ACHIEVEMENTS */}
+      <section
+        id="worldquant"
+        className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
+      >
+        <div className="mb-10 md:mb-12 border-b border-[#EAE6DF]/15 pb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+          <div>
+            <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[#9A968E] mb-2">
+              05 // Quantitative Research
+            </p>
+            <h2 className="font-bodoni text-4xl sm:text-5xl font-bold tracking-[-0.02em] text-[#EAE6DF]">
+              WorldQuant BRAIN
+            </h2>
+          </div>
+          <ExternalLink
+            href={WORLDQUANT_ACHIEVEMENTS.profileUrl}
+            icon={<WorldQuantIcon className="w-4 h-4 text-[#10B981]" />}
+          >
+            View Performance Profile
+          </ExternalLink>
+        </div>
+
+        <div className="mb-8 border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2.5">
+              <WorldQuantIcon className="w-4 h-4 text-[#10B981]" />
+              <h3 className="text-base font-semibold text-[#EAE6DF]">
+                {WORLDQUANT_ACHIEVEMENTS.role}
+              </h3>
+            </div>
+            <p className="text-sm text-[#C8C4BC]">{WORLDQUANT_ACHIEVEMENTS.summary}</p>
+          </div>
+          <span className="shrink-0 self-start sm:self-center inline-flex items-center gap-1.5 rounded border border-[#10B981]/50 bg-[#10B981]/10 px-2.5 py-1 font-mono-ui text-[10px] uppercase tracking-[0.08em] text-[#6EE7B7]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#10B981] animate-pulse" />
+            ACTIVE
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {WORLDQUANT_ACHIEVEMENTS.certificates.map((cert) => {
+            const tierStyle =
+              cert.tier === 'GOLD'
+                ? 'border-[#EAB308]/40 hover:border-[#EAB308]/75 text-[#FDE047]'
+                : cert.tier === 'SILVER'
+                  ? 'border-[#D1D5DB]/35 hover:border-[#D1D5DB]/70 text-[#E5E7EB]'
+                  : 'border-[#D97706]/40 hover:border-[#D97706]/75 text-[#FDBA74]';
+
+            return (
+              <article
+                key={cert.tier}
+                className={`border bg-[#0B0B0B] rounded-lg p-6 flex flex-col justify-between gap-5 transition-all duration-300 hover:-translate-y-1.5 ${tierStyle}`}
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between border-b border-[#EAE6DF]/12 pb-3">
+                    <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.12em]">
+                      {cert.level}
+                    </span>
+                    <AwardIcon className="w-4 h-4" />
+                  </div>
+                  <p className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E]">
+                    {cert.program}
+                  </p>
+                  <h3 className="text-base font-semibold text-[#EAE6DF]">{cert.title}</h3>
+                  <p className="text-xs text-[#A39F96]">{cert.authorizedBy}</p>
+                </div>
+
+                <div className="pt-3 border-t border-[#EAE6DF]/10">
+                  <ExternalLink href={cert.pdfUrl}>View Certificate PDF</ExternalLink>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. EXPERIENCE, ACHIEVEMENTS & CAMPUS SOCIETIES */}
       <section
         id="achievements"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
         <SectionHeader
-          index="05"
+          index="06"
           label="Authenticated Badges & Memberships"
           title="Experience & Societies"
         />
@@ -570,12 +635,12 @@ export default function PortfolioSections() {
         </div>
       </section>
 
-      {/* 6. EDUCATION */}
+      {/* 7. EDUCATION */}
       <section
         id="education"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
-        <SectionHeader index="06" label="Academic Background" title="Education" />
+        <SectionHeader index="07" label="Academic Background" title="Education" />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {EDUCATION.map((edu) => (
@@ -594,12 +659,12 @@ export default function PortfolioSections() {
         </div>
       </section>
 
-      {/* 7. CONTACT */}
+      {/* 8. CONTACT */}
       <footer
         id="contact"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
-        <SectionHeader index="07" label="Direct Channels & Profiles" title="Contact" />
+        <SectionHeader index="08" label="Direct Channels & Profiles" title="Contact" />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
           {CONTACT.map((c) => (
