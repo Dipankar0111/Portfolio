@@ -155,35 +155,40 @@ export const SKILLS_MATRIX = [
 ];
 
 export const SAI_CONTRIBUTIONS = {
-  repoName: 'S&AI-Projects',
-  repoUrl: '',
-  repoPlaceholder: '[INSERT EXACT S&AI-PROJECTS REPO URL]',
+  repoName: 'S-AI-Projects/git-flight-rules',
+  repoUrl: 'https://github.com/S-AI-Projects/git-flight-rules',
   githubHandle: 'Dipankar0111',
   githubUrl: 'https://github.com/Dipankar0111',
   pullRequests: [
     {
-      label: 'PR #1',
-      taskId: '[INSERT TASK ID]',
-      prUrl: '',
-      prPlaceholder: '[INSERT DIRECT GITHUB PR LINK]',
-      modifications: '[INSERT FILES/FUNCTIONS MODIFIED]',
-      rationale: '[INSERT TECHNICAL RATIONALE]',
+      label: 'PR #67',
+      issueTag: 'Fixes #37 · Documentation, Tests',
+      taskId: 'R12-T037',
+      prUrl: 'https://github.com/S-AI-Projects/git-flight-rules/pull/67',
+      modifications:
+        'Updated README.md under "### I want to remove a file from Git but keep the file" (<a name="remove-from-git"></a>) to clarify preconditions, three-way divergence failure conditions, Data Safety / Staged Content Divergence error behavior, and recovery steps (git add log.txt before git rm --cached log.txt or -f). Added isolated temporary-repo verification in work/R12-T037/check.py plus evidence files (inputs.json, results.json, tool_versions.json, run_check.log).',
+      rationale:
+        'Prevents accidental data or index confusion when staged index content diverges from HEAD and the working tree, while verifying via automated checks that log.txt is removed from the index (git ls-files --error-unmatch fails, status D  / ??) while keeping its contents intact on disk.',
     },
     {
-      label: 'PR #2',
-      taskId: '[INSERT TASK ID]',
-      prUrl: '',
-      prPlaceholder: '[INSERT DIRECT GITHUB PR LINK]',
-      modifications: '[INSERT FILES/FUNCTIONS MODIFIED]',
-      rationale: '[INSERT TECHNICAL RATIONALE]',
+      label: 'PR #70',
+      issueTag: 'Fixes #40 · Documentation, Tests',
+      taskId: 'R12-T040',
+      prUrl: 'https://github.com/S-AI-Projects/git-flight-rules/pull/70',
+      modifications:
+        'Updated README.md under "### Delete tag:" (preserving git tag -d <tag_name> and git push <remote> :refs/tags/<tag_name> anchors) with a worked state-prediction exercise across ref, index, worktree, and commit history, sample outputs, and result explanations. Added automated verification in work/R12-T040/check.py using temporary bare remote (file://) repos and saved logs/evidence in work/R12-T040/.',
+      rationale:
+        'Helps learners reason explicitly about Git state transitions—confirming local and remote tag refs (refs/tags/v1.0.0) are removed while branches, index, working tree, and underlying commit/tree objects remain invariant in isolated local configuration.',
     },
     {
-      label: 'PR #3',
-      taskId: '[INSERT TASK ID]',
-      prUrl: '',
-      prPlaceholder: '[INSERT DIRECT GITHUB PR LINK]',
-      modifications: '[INSERT FILES/FUNCTIONS MODIFIED]',
-      rationale: '[INSERT TECHNICAL RATIONALE]',
+      label: 'PR #69',
+      issueTag: 'Fixes #39 · Documentation, Tests',
+      taskId: 'R12-T039',
+      prUrl: 'https://github.com/S-AI-Projects/git-flight-rules/pull/69',
+      modifications:
+        'Updated README.md under "### Stash specific files:" with a prerequisite checklist (Git >= 2.13.0 for pathspec support, valid HEAD, tracked target files, --local config, uncommitted changes), branch/diff visibility commands (git branch --show-current, git status -s, git diff --cached, git diff), and single/multi-file git stash push <pathspec>... examples (notes.txt, todo.txt). Added isolated verification in work/R12-T039/check.py and evidence files in work/R12-T039/.',
+      rationale:
+        'Ensures pathspec stashing is applied only when prerequisites hold and isolates target files (notes.txt or notes.txt + todo.txt) into the stash ref without disturbing unrelated working-tree changes or modifying global ~/.gitconfig.',
     },
   ],
 };
@@ -235,6 +240,39 @@ export const PROJECTS = [
   },
 ];
 
+export const WORLDQUANT_ACHIEVEMENTS = {
+  profileUrl: 'https://platform.worldquantbrain.com/profile/performance',
+  role: 'WorldQuant BRAIN Quantitative Research Consultant Contributor (2026)',
+  summary:
+    'Formulating, backtesting, and optimizing statistical alpha signals in FASTEXPR on USA TOP3000 equities in the WorldQuant Consultant Accelerator Program.',
+  certificates: [
+    {
+      level: 'GOLD LEVEL',
+      tier: 'GOLD',
+      program: 'WorldQuant Challenge®',
+      title: 'Certificate of Accomplishment — Gold Level',
+      authorizedBy: 'Nitish Maini · Chief Strategy Officer of WorldQuant',
+      pdfUrl: '/certificates/worldquant-gold.pdf',
+    },
+    {
+      level: 'SILVER LEVEL',
+      tier: 'SILVER',
+      program: 'WorldQuant Challenge®',
+      title: 'Certificate of Accomplishment — Silver Level',
+      authorizedBy: 'Nitish Maini · Chief Strategy Officer of WorldQuant',
+      pdfUrl: '/certificates/worldquant-silver.pdf',
+    },
+    {
+      level: 'BRONZE LEVEL',
+      tier: 'BRONZE',
+      program: 'WorldQuant Challenge®',
+      title: 'Certificate of Accomplishment — Bronze Level',
+      authorizedBy: 'Nitish Maini · Chief Strategy Officer of WorldQuant',
+      pdfUrl: '/certificates/worldquant-bronze.pdf',
+    },
+  ],
+};
+
 export const ACHIEVEMENTS = [
   {
     title: 'WorldQuant BRAIN Quantitative Research Consultant Contributor (2026)',
@@ -268,10 +306,10 @@ export const ACHIEVEMENTS = [
   {
     title: 'VESTRA: The Last Market — Earth 2080 (October 23, 2026)',
     badge: 'COMPLETED',
-    sourceLabel: '[LINK ATTACHED VESTRA CERTIFICATE PDF]',
-    sourceUrl: '',
+    sourceLabel: 'View Certificate PDF',
+    sourceUrl: '/certificates/vestra-certificate.pdf',
     description:
-      'Competed in live corporate trading and negotiation simulation at NST ADYPU.',
+      'Represented Team Null Dynasty in the live financial trading simulation organized by SharkSphere (Entrepreneurship Cell of NST Pune).',
   },
 ];
 
