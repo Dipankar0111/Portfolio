@@ -2,9 +2,9 @@
 
 # DIPANKAR // PORTFOLIO
 
-**Editorial Dark Portfolio & Raw WebGL2 Interactive Particle Portrait**
+**Editorial Dark Portfolio · Raw WebGL2 Particle Portrait · 3D Scroll Wireframes**
 
-Built with **React 19**, **Vite 6**, **Tailwind CSS v4**, and **Raw WebGL2 (GLSL 300 es)** — zero Three.js overhead in the hero.
+Built with **React 19**, **Vite 6**, **Tailwind CSS v4**, and **Raw WebGL2 (GLSL 300 es)** — engineered for 60fps interactive depth without heavy 3D runtime overhead.
 
 [![Live Repo](https://img.shields.io/badge/GitHub-Dipankar0111%2FPortfolio-EAE6DF?style=for-the-badge&logo=github&logoColor=050505&labelColor=050505)](https://github.com/Dipankar0111/Portfolio)
 [![WebGL2](https://img.shields.io/badge/Engine-Raw_WebGL2_GLSL_300_es-10B981?style=for-the-badge&labelColor=050505)](#webgl2-animation--physics-pipeline)
@@ -19,18 +19,20 @@ Built with **React 19**, **Vite 6**, **Tailwind CSS v4**, and **Raw WebGL2 (GLSL
 
 | Token | Value | Usage |
 | :--- | :--- | :--- |
-| **Obsidian Canvas** | `#050505` / `#0B0B0B` | Full-bleed background & elevated section cards |
+| **Obsidian Canvas** | `#050505` / `#0B0B0B` | Full-bleed canvas & frosted elevated cards |
 | **Warm Ivory** | `#F2EFE9` / `#EAE6DF` | `DIPANKAR` display wordmark, CTA pills, particle highlights |
-| **Muted Metadata** | `#9A968E` / `#A39F96` | Monospace index labels, subtitles, secondary descriptions |
+| **Accent Cyan / Emerald / Gold** | `#38BDF8` / `#10B981` / `#EAB308` | Orbital rings, active status indicators, podium & medal tiers |
 | **Display Serif** | `Bodoni Moda` (`700`, `900`) | Edge-to-edge hero wordmark & section headings |
-| **Body Sans** | `Inter` (`400`–`700`) | High-readability summaries, project descriptions, credentials |
-| **UI Monospace** | `IBM Plex Mono` (`400`–`600`) | Navbar, status badges (`ACTIVE`, `VERIFIED`, `RANKED`), micro-labels |
+| **Body Sans** | `Inter` (`400`–`700`) | High-readability summaries, project cards, & credentials |
+| **UI Monospace** | `IBM Plex Mono` (`400`–`600`) | Navbar, status tags, PR task IDs, & micro-labels |
 
 ---
 
-## WebGL2 Animation & Physics Pipeline
+## WebGL2 Animation & 3D Motion Pipeline
 
-The hero section (`src/components/ValenteHero.jsx`) layers a full-bleed transparent `<canvas>` (`z-20`) directly in front of the oversized `Bodoni Moda` wordmark (`z-10`), rendering up to **160,000 depth-mapped light points** (`gl.POINTS`).
+### 1. Hero Particle Portrait & Tilted Orbital Rings (`src/components/ValenteHero.jsx`)
+
+The hero layers a transparent WebGL2 `<canvas>` (`z-20`) in front of the oversized `Bodoni Moda` wordmark (`z-10`), rendering up to **160,000 depth-mapped light points** (`gl.POINTS`) surrounded by **two tilted 3D wireframe orbital rings** (`gl.LINE_LOOP`).
 
 ```mermaid
 flowchart LR
@@ -40,33 +42,49 @@ flowchart LR
     D --> E["3D Head & Shoulders Depth Envelope"]
     E --> F["Ordered Stipple Point Cloud (160k pts)"]
     F --> G["WebGL2 Vertex & Fragment Shaders"]
-    H["Pointer Move & Click"] --> I["CPU Spring-Damper Physics + Ripple Ring Buffer"]
+    H["Pointer Move, Velocity & Click"] --> I["Spring-Damper Physics + Ripple Buffer + Orbital Spin"]
     I --> G
-    G --> J["120fps Interactive Stipple Portrait"]
+    G --> J["Interactive 3D Stipple Portrait + 2 Orbital Rings"]
 ```
 
-### 5 Real-Time Interactive Behaviors
+- **Intro Cloud Assembly (`~1.85s`):** Particles initialize on scattered 3D spherical coordinates (`aScatterPos`) and ease-out into the portrait relief (`aTargetPos`).
+- **Z-Axis Depth Breathing & Head-Turn:** Points gently oscillate along `z` while damped pointer tracking drives 3D perspective rotation (`rotateY ±14°`, `rotateX ±8°`).
+- **Two Tilted 3D Wireframe Orbital Rings:** Counter-rotating ivory and cyan-blue wireframe rings inclined in 3D space, reacting softly to mouse velocity.
+- **Dynamic Point-Light Relighting:** The cursor acts as a virtual 3D point light illuminating per-particle depth normals (`aNormal`).
+- **Hole-Punch Repulsion & Elastic Wobble Heal:** Particles inside `holeRadius = 0.21` are pushed outward and back in `z`, snapping back via an underdamped spring-damper loop (`stiffness = 0.088`, `damping = 0.855`).
+- **Click Ripple Shockwaves:** Pointer clicks spawn radial waves through a 4-slot `uRipples[4]` ring buffer.
 
-1. **Intro Cloud Assembly (`~1.85s`)** — Particles initialize on scattered 3D spherical coordinates (`aScatterPos`) and smoothly interpolate via cubic ease-out into their exact portrait relief (`aTargetPos`).
-2. **Cursor Head-Turn (3D Parallax)** — Normalized pointer coordinates are exponentially damped (`0.075` factor) and drive a 3D rotation matrix (`rotateY` up to `±14°`, `rotateX` up to `±8°`) around the portrait's center pivot.
-3. **Dynamic Point-Light Relighting** — The damped cursor acts as a virtual 3D light source in the vertex shader, computing diffuse shading against per-particle depth normals (`aNormal`) to relight cheekbones, glasses, and hair in real time.
-4. **Hole-Punch Repulsion & Elastic Wobble Heal** — Moving the cursor inside `holeRadius = 0.21` pushes nearby particles radially outward and backward in `z`. When the pointer moves away, an underdamped spring-damper loop (`stiffness = 0.088`, `damping = 0.855`) snaps them back with an elastic wobble.
-5. **Click Ripple Shockwaves** — Clicking anywhere on the hero canvas pushes `(worldX, worldY, startTime)` into a 4-slot `uRipples[4]` ring buffer, propagating radial `z`-displacement and luminance pulses across the portrait.
+### 2. Scroll-Linked 3D Wireframe Artifacts (`src/components/AmbientWireframes.jsx`)
+
+A fixed, `pointer-events-none` `<canvas>` (`z-0`) renders lightweight 3D projected wireframe meshes that skip off-screen sections and pause when hidden:
+
+- **Near `02 // Skills`:** Rotating 3D icosahedron mesh.
+- **Near `03 // S&AI Open-Source Contributions`:** Orbiting 3D node-and-edge commit graph / branching tree.
+- **Near `04 // Projects`:** Rotating 3D spatial wireframe cube & grid (nodding to `SURAAG AI`).
+- **Near `05 // Quantitative Research`:** Undulating 3D mathematical sine/alpha surface wave mesh.
+
+### 3. Interactive 3D Card Tilt & Education Timeline
+
+- **`TiltCard` (`src/components/TiltCard.jsx`):** `perspective(1000px)` cursor tilt (`max ±4.5°`), radial specular border highlight, and `translateZ(12px)` inner elevation (`.tilt-elevate`) across PR cards, Project cards, WorldQuant BRAIN cards, and Achievement cards.
+- **`EducationTimeline` (`src/components/EducationTimeline.jsx`):** Scroll-linked spine fill, continuous `animate-timeline-beam` light pulse, `IntersectionObserver` reveals, `animate-ping` orbital nodes, and auto-cycling milestone spotlight.
+- **`ContactPanel` (`src/components/ContactPanel.jsx`):** One-click email copy (`sahookumar657@gmail.com`), production channel cards, quick-fill topic pills, and pre-filled `mailto:` note composer.
 
 ---
 
-## Portfolio Sections & Content Map
+## 9-Section Portfolio Map
 
 | Section | Anchor | Highlights |
 | :--- | :--- | :--- |
-| **00 // Editorial Hero** | `#hero` | Fixed frosted navbar, `DIPANKAR` Bodoni wordmark, WebGL2 portrait, status strip |
-| **01 // About Me** | `#about` | Bio, B.Tech CSE (AI & ML) status at NST ADYPU ('30), quick-action brand buttons |
-| **02 // Stack & Craft** | `#skills` | Infinite CSS tech marquee (`animate-marquee`) + 4-column matrix with direct proof links |
-| **03 // S&AI Contributions** | `#sai-contributions` | `S&AI-Projects` repository header + 3 structured Pull Request cards |
-| **04 // Shipped Work** | `#projects` | `SURAAG AI`, `AIO`, `Abhyas`, `Nirman` with animated hover bars, live badges, & stacks |
-| **05 // Experience & Societies** | `#achievements` | WorldQuant BRAIN, SIH 2026, Codeforces, Project Archon, VESTRA, NST-SDC & Orators Club |
-| **06 // Education** | `#education` | B.Tech CSE (AI & ML), Class 11–12, Class 10 (Top 10) |
-| **07 // Contact** | `#contact` | Personal & College Email, GitHub, LinkedIn, Codeforces, WorldQuant BRAIN |
+| **00 // Editorial Hero** | `#hero` | Frosted navbar, `DIPANKAR` Bodoni wordmark, 160k-point WebGL2 portrait, orbital rings |
+| **01 // About Me** | `#about` | B.Tech CSE (AI & ML) at NST ADYPU ('30), dev trajectory, GitHub/Codeforces/LinkedIn |
+| **02 // Skills** | `#skills` | Infinite tech marquee (`animate-marquee`) + 4-column matrix (`LANG`, `WEB_DEV`, `TOOLS`, `INTERESTS`) with proof links |
+| **03 // S&AI Open-Source Contributions** | `#sai-contributions` | `S-AI-Projects/git-flight-rules` — PR #67 (`R12-T037`), PR #70 (`R12-T040`), PR #69 (`R12-T039`) |
+| **04 // Projects** | `#projects` | `SURAAG AI`, `AIO (All-In-One)`, `Abhyas`, `Nirman` with 3D tilt, `Live` badges, & tech stacks |
+| **05 // Quantitative Research** | `#worldquant` | WorldQuant BRAIN Consultant Contributor + Gold, Silver, & Bronze Challenge® PDF certificates |
+| **06 // Achievements & Competitions** | `#achievements` | Vanguard Hackathon 3rd Place (`Team Syndicate IX`), SIH 2026, Codeforces, VESTRA PDF, Project Archon PDF |
+| **07 // Campus Clubs** | `#clubs` | `NST - SDC (Software Development Club)` & `Orators Club` |
+| **08 // Education** | `#education` | Scroll-driven animated timeline (`2026–2030`, `2025`, `2023`) |
+| **09 // Contact** | `#contact` | Copyable email, production channels, topic chips, & pre-filled note composer |
 
 ---
 
@@ -75,20 +93,32 @@ flowchart LR
 ```text
 portfolllio/
 ├── public/
-│   └── portrait.jpg                # Source portrait processed into WebGL2 point cloud
+│   ├── achievements/
+│   │   └── vanguard-winners.jpg        # Vanguard Hackathon 3rd Place banner
+│   ├── certificates/
+│   │   ├── archon.pdf                  # Project Archon (NST-SDC) certificate
+│   │   ├── vestra-certificate.pdf      # VESTRA: The Last Market certificate
+│   │   ├── worldquant-gold.pdf         # WorldQuant Challenge® Gold Level
+│   │   ├── worldquant-silver.pdf       # WorldQuant Challenge® Silver Level
+│   │   └── worldquant-bronze.pdf       # WorldQuant Challenge® Bronze Level
+│   └── portrait.jpg                    # Source portrait processed into WebGL2 point cloud
 ├── src/
 │   ├── components/
-│   │   ├── Icons.jsx               # Custom crisp SVG brand & UI icons
-│   │   ├── PortfolioSections.jsx   # Modular sections 01–07 with hover & marquee animations
-│   │   └── ValenteHero.jsx         # Raw WebGL2 GLSL 300 es engine + spring-damper physics
+│   │   ├── AmbientWireframes.jsx       # Scroll-linked 3D wireframe background meshes
+│   │   ├── ContactPanel.jsx            # Split-panel email copy & mailto composer
+│   │   ├── EducationTimeline.jsx       # Scroll-driven timeline with light beam & orbital nodes
+│   │   ├── Icons.jsx                   # Crisp inline SVG brand & UI icons
+│   │   ├── PortfolioSections.jsx       # Modular 9-section layout (01–09)
+│   │   ├── TiltCard.jsx                # Hardware-accelerated 3D perspective tilt wrapper
+│   │   └── ValenteHero.jsx             # Raw WebGL2 GLSL 300 es engine + orbital rings
 │   ├── data/
-│   │   └── portfolio.js            # Central CONFIG, skills matrix, PRs, projects, & contact data
-│   ├── App.jsx                     # Root composition
-│   ├── index.css                   # Tailwind v4 imports, typography classes, marquee keyframes
-│   └── main.jsx                    # React 19 entry point
-├── index.html                      # Google Fonts (Bodoni Moda, Inter, IBM Plex Mono)
+│   │   └── portfolio.js                # Central CONFIG, skills, PRs, projects, & credentials
+│   ├── App.jsx                         # Root composition
+│   ├── index.css                       # Tailwind v4, typography, marquee & beam keyframes
+│   └── main.jsx                        # React 19 entry point
+├── index.html                          # Google Fonts (Bodoni Moda, Inter, IBM Plex Mono)
 ├── package.json
-└── vite.config.js                  # Vite + React + @tailwindcss/vite
+└── vite.config.js                      # Vite + React + @tailwindcss/vite
 ```
 
 ---
@@ -109,17 +139,6 @@ npm run dev
 # 4. Build production bundle
 npm run build
 ```
-
----
-
-## Customization
-
-All identity, hero settings, skills, projects, and links live in [`src/data/portfolio.js`](src/data/portfolio.js):
-
-- **`CONFIG`** — Update `brandName`, `roleSubtitle`, `wordmark`, `particleCount`, or point `portraitUrl` / `depthMapUrl` to your own image in `public/`.
-- **`SKILLS_MATRIX`** — Edit the 4 columns (`LANG`, `WEB_DEV`, `TOOLS`, `INTERESTS`) and their proof URLs.
-- **`SAI_CONTRIBUTIONS`** — Drop in your `S&AI-Projects` repository URL and PR Task IDs / links.
-- **`PROJECTS` & `ACHIEVEMENTS`** — Add or update live demos, GitHub repos, and verification PDFs.
 
 ---
 
