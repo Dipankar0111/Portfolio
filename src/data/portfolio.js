@@ -14,7 +14,7 @@ export const ABOUT = {
   name: 'Kumar Dipankar Sahoo',
   academicStatus:
     'First-year Undergraduate pursuing B.Tech in Computer Science and Engineering (AI & ML) at Newton School of Technology, Ajeenkya DY Patil University (ADYPU), Pune, Maharashtra (Expected Graduation: 2030).',
-  bio: 'I am a first-year B.Tech Computer Science and AI/ML undergraduate at Newton School of Technology, ADYPU (Batch of 2030), building AI-assisted productivity workspaces, 3D forensic simulations, and quantitative alpha models. I have learned HTML, CSS, and Python, am currently learning JavaScript and Go while contributing to open-source ecosystems such as Apache Superset, and am focused on mastering backend engineering, data structures & algorithms, and applied machine learning.',
+  bio: 'I am a first-year B.Tech CSE (AI & ML) undergraduate at Newton School of Technology, ADYPU (Batch of 2030), building AI-assisted productivity workspaces, 3D crime-scene simulations, and quantitative alpha models. I have learned HTML, CSS, and Python, am currently learning JavaScript and Go while exploring open-source contribution workflows in Apache Superset, and want to build deep expertise in backend engineering, data structures & algorithms, and applied machine learning.',
 };
 
 export const SKILLS_MATRIX = [
@@ -27,8 +27,7 @@ export const SKILLS_MATRIX = [
         status: 'Comfortable',
         subtitle: 'Scripting & Problem Solving',
         links: [
-          { label: 'S&AI-Projects PRs', href: '#sai-contributions' },
-          { label: 'WorldQuant BRAIN', href: 'https://platform.worldquantbrain.com/profile/performance' },
+          { label: 'S-AI-Projects/git-flight-rules', href: 'https://github.com/S-AI-Projects/git-flight-rules' },
         ],
       },
       {
@@ -275,6 +274,18 @@ export const WORLDQUANT_ACHIEVEMENTS = {
 
 export const ACHIEVEMENTS = [
   {
+    title: 'Vanguard Hackathon — 3rd Place Winner (Campus-Wide)',
+    badge: '3RD PLACE // PODIUM',
+    meta: 'Newton School of Technology, ADYPU • 2026',
+    role: 'Debugger & 3D Simulator Developer — Team Syndicate IX',
+    links: [
+      { label: 'Winners Banner', href: '/achievements/vanguard-winners.jpg' },
+      { label: 'SURAAG AI Repo', href: 'https://github.com/Dipankar0111/SURAAG-SIH' },
+    ],
+    description:
+      'Secured 3rd Place across the entire Newton School of Technology campus with Team Syndicate IX in the Vanguard hackathon, competing against campus-wide engineering teams with SURAAG AI.',
+  },
+  {
     title: 'WorldQuant BRAIN Quantitative Research Consultant Contributor (2026)',
     badge: 'ACTIVE',
     sourceLabel: 'WorldQuant BRAIN Proof',
@@ -297,19 +308,20 @@ export const ACHIEVEMENTS = [
     description: 'Solving algorithmic and data-structure problems.',
   },
   {
-    title: 'Project Archon — NST Software Development Club (2026)',
-    badge: 'VERIFIED',
-    sourceLabel: '[LINK ATTACHED ARCHON CERTIFICATE PDF]',
-    sourceUrl: '',
-    description: 'Completed NST-SDC engineering fellowship program.',
-  },
-  {
     title: 'VESTRA: The Last Market — Earth 2080 (October 23, 2026)',
     badge: 'COMPLETED',
     sourceLabel: 'View Certificate PDF',
     sourceUrl: '/certificates/vestra-certificate.pdf',
     description:
       'Represented Team Null Dynasty in the live financial trading simulation organized by SharkSphere (Entrepreneurship Cell of NST Pune).',
+  },
+  {
+    title: 'Project Archon — NST Software Development Club (2026)',
+    badge: 'VERIFIED',
+    sourceLabel: 'View Certificate PDF',
+    sourceUrl: '/certificates/archon.pdf',
+    description:
+      'Completed the month-long learning and development fellowship organized by NST-SDC (Issued 06/09/2026).',
   },
 ];
 
