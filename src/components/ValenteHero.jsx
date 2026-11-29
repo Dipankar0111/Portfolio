@@ -59,7 +59,8 @@ void main() {
     }
   }
 
-  // Subtle ambient breathing
+  // Subtle ambient Z-axis depth breathing
+  pos.z += sin(uTime * 1.15 + pos.x * 3.5 + pos.y * 2.5) * 0.018 * ease;
   pos.y += sin(uTime * 0.85 + pos.x * 2.2) * 0.004 * ease;
 
   // Cursor-driven head turn around center pivot
@@ -112,6 +113,49 @@ void main() {
   vec3 color = mix(baseIvory, warmPeak, vHighlight);
 
   fragColor = vec4(color, alpha);
+}
+`;
+
+const ORBIT_VERTEX_SHADER_SRC = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec3 aPos;
+
+uniform float uAspect;
+uniform vec2 uTilt;
+uniform float uSpin;
+uniform vec3 uRingTilt;
+
+void main() {
+  float cs = cos(uSpin), ss = sin(uSpin);
+  vec3 p = vec3(aPos.x * cs - aPos.z * ss, aPos.y, aPos.x * ss + aPos.z * cs);
+
+  // Ring inclination (X and Z)
+  float cx = cos(uRingTilt.x), sx = sin(uRingTilt.x);
+  p = vec3(p.x, p.y * cx - p.z * sx, p.y * sx + p.z * cx);
+  float cz = cos(uRingTilt.z), sz = sin(uRingTilt.z);
+  p = vec3(p.x * cz - p.y * sz, p.x * sz + p.y * cz, p.z);
+
+  // Cursor 3D parallax tilt
+  float cy = cos(uTilt.x * 0.6), sy = sin(uTilt.x * 0.6);
+  p = vec3(p.x * cy + p.z * sy, p.y, -p.x * sy + p.z * cy);
+
+  float camZ = 2.15;
+  float zDepth = camZ - p.z;
+  vec2 projected = (p.xy + vec2(0.0, -0.02)) / zDepth;
+  projected.x /= uAspect;
+  gl_Position = vec4(projected * 1.65, -p.z * 0.25, 1.0);
+}
+`;
+
+const ORBIT_FRAGMENT_SHADER_SRC = `#version 300 es
+precision mediump float;
+
+uniform vec4 uColor;
+out vec4 fragColor;
+
+void main() {
+  fragColor = uColor;
 }
 `;
 
@@ -425,8 +469,46 @@ export default function ValenteHero() {
     const uLightPos = gl.getUniformLocation(program, 'uLightPos');
     const uRipples = gl.getUniformLocation(program, 'uRipples');
 
+    // Orbital wireframe rings program
+    const orbitProgram = gl.createProgram();
+    const ovs = compileShader(gl, gl.VERTEX_SHADER, ORBIT_VERTEX_SHADER_SRC);
+    const ofs = compileShader(gl, gl.FRAGMENT_SHADER, ORBIT_FRAGMENT_SHADER_SRC);
+    gl.attachShader(orbitProgram, ovs);
+    gl.attachShader(orbitProgram, ofs);
+    gl.linkProgram(orbitProgram);
+    gl.deleteShader(ovs);
+    gl.deleteShader(ofs);
+
+    const uOrbitAspect = gl.getUniformLocation(orbitProgram, 'uAspect');
+    const uOrbitTilt = gl.getUniformLocation(orbitProgram, 'uTilt');
+    const uOrbitSpin = gl.getUniformLocation(orbitProgram, 'uSpin');
+    const uOrbitRingTilt = gl.getUniformLocation(orbitProgram, 'uRingTilt');
+    const uOrbitColor = gl.getUniformLocation(orbitProgram, 'uColor');
+
+    const ringSegments = 128;
+    const buildRingVao = (radius) => {
+      const verts = new Float32Array(ringSegments * 3);
+      for (let i = 0; i < ringSegments; i++) {
+        const a = (i / ringSegments) * Math.PI * 2;
+        verts[i * 3] = Math.cos(a) * radius;
+        verts[i * 3 + 1] = 0;
+        verts[i * 3 + 2] = Math.sin(a) * radius;
+      }
+      const rVao = gl.createVertexArray();
+      gl.bindVertexArray(rVao);
+      const rBuf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, rBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0);
+      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      gl.bindVertexArray(null);
+      return { rVao, rBuf };
+    };
+    const ring1 = buildRingVao(0.86);
+    const ring2 = buildRingVao(1.04);
+
     // Pointer & physics state
-    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, active: false };
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, vx: 0, active: false };
     const ripples = new Float32Array(16); // 4 vec4s (x, y, startTime, 0)
     let rippleIdx = 0;
 
@@ -623,9 +705,11 @@ export default function ValenteHero() {
       const elapsed = (now - startTime) * 0.001;
       const assembly = Math.min(1.0, elapsed / 1.85);
 
-      // Smooth exponential damping for cursor tracking
+      // Smooth exponential damping for cursor tracking & mouse velocity
+      const prevX = pointer.x;
       pointer.x += (pointer.targetX - pointer.x) * 0.075;
       pointer.y += (pointer.targetY - pointer.y) * 0.075;
+      pointer.vx += ((pointer.x - prevX) * 6.0 - pointer.vx) * 0.08;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const aspect = canvas.width / Math.max(1, canvas.height);
@@ -694,6 +778,23 @@ export default function ValenteHero() {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
+        // Draw 2 tilted 3D wireframe orbital rings behind portrait
+        gl.useProgram(orbitProgram);
+        gl.uniform1f(uOrbitAspect, aspect);
+        gl.uniform2f(uOrbitTilt, pointer.x * 0.244, -pointer.y * 0.139);
+
+        gl.uniform1f(uOrbitSpin, elapsed * 0.22 + pointer.vx * 0.5);
+        gl.uniform3f(uOrbitRingTilt, 0.42, 0.0, -0.31);
+        gl.uniform4f(uOrbitColor, 0.949, 0.937, 0.914, 0.16);
+        gl.bindVertexArray(ring1.rVao);
+        gl.drawArrays(gl.LINE_LOOP, 0, ringSegments);
+
+        gl.uniform1f(uOrbitSpin, -elapsed * 0.16 - pointer.vx * 0.4);
+        gl.uniform3f(uOrbitRingTilt, -0.56, 0.0, 0.45);
+        gl.uniform4f(uOrbitColor, 0.22, 0.74, 0.97, 0.12);
+        gl.bindVertexArray(ring2.rVao);
+        gl.drawArrays(gl.LINE_LOOP, 0, ringSegments);
+
         gl.useProgram(program);
         gl.uniform1f(uTime, elapsed);
         gl.uniform1f(uAssembly, assembly);
@@ -720,6 +821,11 @@ export default function ValenteHero() {
       window.removeEventListener('pointerleave', handlePointerLeave);
       canvas.removeEventListener('pointerdown', handlePointerDown);
       staticBuffers.forEach((b) => gl.deleteBuffer(b));
+      gl.deleteBuffer(ring1.rBuf);
+      gl.deleteBuffer(ring2.rBuf);
+      gl.deleteVertexArray(ring1.rVao);
+      gl.deleteVertexArray(ring2.rVao);
+      gl.deleteProgram(orbitProgram);
       if (dispBuffer) gl.deleteBuffer(dispBuffer);
       if (vao) gl.deleteVertexArray(vao);
       gl.deleteProgram(program);

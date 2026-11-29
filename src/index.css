@@ -57,3 +57,32 @@
 .animate-marquee:hover {
   animation-play-state: paused;
 }
+
+@keyframes timeline-beam {
+  0% {
+    top: -12%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-timeline-beam {
+  animation: timeline-beam 3.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.tilt-preserve {
+  transform-style: preserve-3d;
+}
+
+.tilt-elevate {
+  transform: translateZ(12px);
+}
