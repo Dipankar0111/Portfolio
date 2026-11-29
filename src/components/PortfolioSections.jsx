@@ -1,23 +1,22 @@
 import {
   ABOUT,
   ACHIEVEMENTS,
-  CONTACT,
-  EDUCATION,
   PROJECTS,
   SAI_CONTRIBUTIONS,
   SKILLS_MATRIX,
   SOCIETIES,
   WORLDQUANT_ACHIEVEMENTS,
 } from '../data/portfolio';
+import ContactPanel from './ContactPanel';
+import EducationTimeline from './EducationTimeline';
+import TiltCard from './TiltCard';
 import {
   AwardIcon,
   CodeforcesIcon,
   FolderIcon,
   GitHubIcon,
   GlobeIcon,
-  GraduationIcon,
   LinkedInIcon,
-  MailIcon,
   UsersIcon,
   WorldQuantIcon,
 } from './Icons';
@@ -52,21 +51,6 @@ function ExternalLink({ href, children, icon, className = '' }) {
   );
 }
 
-function getContactIcon(label) {
-  switch (label) {
-    case 'GitHub':
-      return <GitHubIcon className="w-4 h-4 text-[#EAE6DF]" />;
-    case 'Codeforces':
-      return <CodeforcesIcon className="w-4 h-4 text-[#F97316]" />;
-    case 'LinkedIn':
-      return <LinkedInIcon className="w-4 h-4 text-[#EAE6DF]" />;
-    case 'WorldQuant BRAIN':
-      return <WorldQuantIcon className="w-4 h-4 text-[#10B981]" />;
-    default:
-      return <MailIcon className="w-4 h-4 text-[#EAE6DF]" />;
-  }
-}
-
 function getAchievementIcon(title) {
   if (title.includes('WorldQuant')) {
     return <WorldQuantIcon className="w-4 h-4 text-[#10B981]" />;
@@ -89,6 +73,7 @@ const STATUS_BADGE_STYLE = {
   Basics: 'border-[#EAE6DF]/15 text-[#9A968E]',
   ACTIVE: 'border-[#10B981]/50 bg-[#10B981]/12 text-[#6EE7B7]',
   VERIFIED: 'border-[#EAE6DF]/40 bg-[#EAE6DF]/10 text-[#EAE6DF]',
+  '3RD PLACE // PODIUM': 'border-[#EAB308]/50 bg-[#EAB308]/12 text-[#FDE047]',
   RANKED: 'border-[#F97316]/50 bg-[#F97316]/10 text-[#FDBA74]',
   COMPLETED: 'border-[#EAE6DF]/30 text-[#D8D4CC]',
   MEMBER: 'border-[#3B82F6]/40 bg-[#3B82F6]/10 text-[#93C5FD]',
@@ -96,17 +81,13 @@ const STATUS_BADGE_STYLE = {
 
 export default function PortfolioSections() {
   return (
-    <main className="relative z-10 bg-[#050505] text-[#EAE6DF]">
-      {/* 1. ABOUT ME & SOFTWARE DEVELOPMENT JOURNEY */}
+    <main className="relative z-10 bg-transparent text-[#EAE6DF]">
+      {/* SECTION 01: ABOUT ME */}
       <section
         id="about"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
-        <SectionHeader
-          index="01"
-          label="About Me & Software Development Journey"
-          title="About Me"
-        />
+        <SectionHeader index="01" label="ABOUT ME" title="About Me" />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           <div className="lg:col-span-7 space-y-6">
@@ -121,14 +102,14 @@ export default function PortfolioSections() {
 
             <p className="text-base leading-[1.8] text-[#D8D4CC]">{ABOUT.bio}</p>
 
-            {/* Quick Action Buttons with Brand Logos (inspired by clean dossier layout) */}
+            {/* Quick Links */}
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href="#projects"
                 className="inline-flex items-center gap-2 bg-[#EAE6DF] text-[#0A0A0A] px-4 py-2.5 rounded-md font-mono-ui text-xs font-semibold uppercase tracking-[0.08em] hover:bg-white transition-colors"
               >
                 <FolderIcon className="w-4 h-4" />
-                <span>Open Vault Files</span>
+                <span>View Projects</span>
               </a>
 
               <a
@@ -189,14 +170,14 @@ export default function PortfolioSections() {
                 Open-Source Focus
               </p>
               <p className="text-base font-semibold text-[#EAE6DF]">
-                Apache Superset &amp; S&amp;AI-Projects
+                Apache Superset &amp; S-AI-Projects
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. STACK & CRAFT (INTERACTIVE SKILLS MATRIX) */}
+      {/* SECTION 02: SKILLS */}
       <section
         id="skills"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
@@ -204,14 +185,14 @@ export default function PortfolioSections() {
         <div className="mb-8 border-b border-[#EAE6DF]/15 pb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[#9A968E] mb-2">
-              02 // Arsenal &amp; Stack
+              02 // SKILLS
             </p>
             <h2 className="font-bodoni text-4xl sm:text-5xl font-bold tracking-[-0.02em] text-[#EAE6DF]">
               Stack &amp; Craft
             </h2>
           </div>
           <p className="text-sm text-[#A39F96] max-w-md">
-            Languages, frameworks, and platforms powering my builds—from WebGL2 and Groq AI to quantitative alpha research.
+            Languages, frameworks, and platforms powering my builds—each linked directly to applied proof.
           </p>
         </div>
 
@@ -287,21 +268,18 @@ export default function PortfolioSections() {
                     <p className="text-xs leading-relaxed text-[#A39F96] mb-1.5">{skill.subtitle}</p>
                     {skill.links?.length > 0 && (
                       <div className="flex flex-wrap gap-x-3 gap-y-1">
-                        {skill.links.map((lnk) => {
-                          const isAnchor = lnk.href.startsWith('#');
-                          return (
-                            <a
-                              key={lnk.label}
-                              href={lnk.href}
-                              target={isAnchor ? undefined : '_blank'}
-                              rel={isAnchor ? undefined : 'noopener noreferrer'}
-                              className="inline-flex items-center gap-1 font-mono-ui text-[10px] text-[#EAE6DF]/80 hover:text-[#EAE6DF] underline decoration-[#EAE6DF]/25 underline-offset-2"
-                            >
-                              <span>{lnk.label}</span>
-                              <span aria-hidden="true">{isAnchor ? '↓' : '↗'}</span>
-                            </a>
-                          );
-                        })}
+                        {skill.links.map((lnk) => (
+                          <a
+                            key={lnk.label}
+                            href={lnk.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-mono-ui text-[10px] text-[#EAE6DF]/80 hover:text-[#EAE6DF] underline decoration-[#EAE6DF]/25 underline-offset-2"
+                          >
+                            <span>{lnk.label}</span>
+                            <span aria-hidden="true">↗</span>
+                          </a>
+                        ))}
                       </div>
                     )}
                   </li>
@@ -312,14 +290,14 @@ export default function PortfolioSections() {
         </div>
       </section>
 
-      {/* 3. S&AI OPEN-SOURCE CONTRIBUTIONS */}
+      {/* SECTION 03: S&AI OPEN-SOURCE CONTRIBUTIONS */}
       <section
         id="sai-contributions"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
         <SectionHeader
           index="03"
-          label="Open Source"
+          label="S&AI OPEN-SOURCE CONTRIBUTIONS"
           title="S&AI Contributions"
         />
 
@@ -346,12 +324,12 @@ export default function PortfolioSections() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {SAI_CONTRIBUTIONS.pullRequests.map((pr) => (
-            <article
+            <TiltCard
               key={pr.label}
-              className="border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-6 flex flex-col justify-between gap-4 transition-all duration-300 hover:-translate-y-1 hover:border-[#EAE6DF]/40"
+              className="border border-[#EAE6DF]/15 bg-[#0B0B0B]/90 backdrop-blur-sm rounded-lg p-6 flex flex-col justify-between gap-4 hover:border-[#EAE6DF]/40"
             >
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE6DF]/12 pb-3">
+              <article className="space-y-4">
+                <div className="tilt-elevate flex flex-wrap items-center justify-between gap-2 border-b border-[#EAE6DF]/12 pb-3">
                   <ExternalLink
                     href={pr.prUrl}
                     icon={<GitHubIcon className="w-3.5 h-3.5" />}
@@ -384,13 +362,13 @@ export default function PortfolioSections() {
                   </p>
                   <p className="text-xs leading-relaxed text-[#C8C4BC]">{pr.rationale}</p>
                 </div>
-              </div>
-            </article>
+              </article>
+            </TiltCard>
           ))}
         </div>
       </section>
 
-      {/* 4. SHIPPED WORK / PROJECTS */}
+      {/* SECTION 04: PROJECTS */}
       <section
         id="projects"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
@@ -398,7 +376,7 @@ export default function PortfolioSections() {
         <div className="mb-10 md:mb-12 border-b border-[#EAE6DF]/15 pb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[#9A968E] mb-2">
-              04 // Selected Builds &amp; Prototypes
+              04 // PROJECTS
             </p>
             <h2 className="font-bodoni text-4xl sm:text-5xl font-bold tracking-[-0.02em] text-[#EAE6DF]">
               Shipped Work
@@ -411,19 +389,18 @@ export default function PortfolioSections() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {PROJECTS.map((project) => (
-            <article
+            <TiltCard
               key={project.index}
-              className="group/proj relative overflow-hidden border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-6 md:p-8 flex flex-col justify-between gap-6 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#EAE6DF]/45 hover:shadow-[0_18px_42px_-16px_rgba(234,230,223,0.18)]"
+              className="group/proj overflow-hidden border border-[#EAE6DF]/15 bg-[#0B0B0B]/90 backdrop-blur-sm rounded-lg p-6 md:p-8 flex flex-col justify-between gap-6 hover:border-[#EAE6DF]/45 hover:shadow-[0_18px_42px_-16px_rgba(234,230,223,0.18)]"
             >
-              {/* Animated top highlight bar on hover */}
               <span
                 aria-hidden="true"
                 className="absolute top-0 left-0 h-[2px] w-0 bg-gradient-to-r from-[#EAE6DF]/80 via-[#EAE6DF] to-transparent transition-all duration-500 group-hover/proj:w-full"
               />
 
-              <div className="space-y-4">
+              <article className="space-y-4">
                 <div className="border-b border-[#EAE6DF]/12 pb-4">
-                  <div className="flex items-center justify-between gap-3 mb-1.5">
+                  <div className="tilt-elevate flex items-center justify-between gap-3 mb-1.5">
                     <p className="font-mono-ui text-xs uppercase tracking-[0.12em] text-[#9A968E]">
                       Build {project.index} / 04
                     </p>
@@ -447,8 +424,7 @@ export default function PortfolioSections() {
 
                 <p className="text-sm leading-[1.75] text-[#D8D4CC]">{project.summary}</p>
 
-                {/* Tech Stack directly beneath project summary */}
-                <div className="pt-1">
+                <div className="tilt-elevate pt-1">
                   <p className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E] mb-2">
                     Tech Stack
                   </p>
@@ -463,9 +439,9 @@ export default function PortfolioSections() {
                     ))}
                   </div>
                 </div>
-              </div>
+              </article>
 
-              <div className="flex flex-wrap items-center gap-6 pt-4 border-t border-[#EAE6DF]/12">
+              <div className="tilt-elevate flex flex-wrap items-center gap-6 pt-4 border-t border-[#EAE6DF]/12">
                 <ExternalLink href={project.live} icon={<GlobeIcon className="w-4 h-4" />}>
                   Live Demo
                 </ExternalLink>
@@ -473,12 +449,12 @@ export default function PortfolioSections() {
                   GitHub
                 </ExternalLink>
               </div>
-            </article>
+            </TiltCard>
           ))}
         </div>
       </section>
 
-      {/* 5. WORLDQUANT BRAIN ACHIEVEMENTS */}
+      {/* SECTION 05: QUANTITATIVE RESEARCH */}
       <section
         id="worldquant"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
@@ -486,7 +462,7 @@ export default function PortfolioSections() {
         <div className="mb-10 md:mb-12 border-b border-[#EAE6DF]/15 pb-5 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
             <p className="font-mono-ui text-xs uppercase tracking-[0.16em] text-[#9A968E] mb-2">
-              05 // Quantitative Research
+              05 // QUANTITATIVE RESEARCH
             </p>
             <h2 className="font-bodoni text-4xl sm:text-5xl font-bold tracking-[-0.02em] text-[#EAE6DF]">
               WorldQuant BRAIN
@@ -526,12 +502,12 @@ export default function PortfolioSections() {
                   : 'border-[#D97706]/40 hover:border-[#D97706]/75 text-[#FDBA74]';
 
             return (
-              <article
+              <TiltCard
                 key={cert.tier}
-                className={`border bg-[#0B0B0B] rounded-lg p-6 flex flex-col justify-between gap-5 transition-all duration-300 hover:-translate-y-1.5 ${tierStyle}`}
+                className={`border bg-[#0B0B0B]/90 backdrop-blur-sm rounded-lg p-6 flex flex-col justify-between gap-5 ${tierStyle}`}
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between border-b border-[#EAE6DF]/12 pb-3">
+                <article className="space-y-3">
+                  <div className="tilt-elevate flex items-center justify-between border-b border-[#EAE6DF]/12 pb-3">
                     <span className="font-mono-ui text-xs font-semibold uppercase tracking-[0.12em]">
                       {cert.level}
                     </span>
@@ -542,155 +518,135 @@ export default function PortfolioSections() {
                   </p>
                   <h3 className="text-base font-semibold text-[#EAE6DF]">{cert.title}</h3>
                   <p className="text-xs text-[#A39F96]">{cert.authorizedBy}</p>
-                </div>
+                </article>
 
-                <div className="pt-3 border-t border-[#EAE6DF]/10">
+                <div className="tilt-elevate pt-3 border-t border-[#EAE6DF]/10">
                   <ExternalLink href={cert.pdfUrl}>View Certificate PDF</ExternalLink>
                 </div>
-              </article>
+              </TiltCard>
             );
           })}
         </div>
       </section>
 
-      {/* 6. EXPERIENCE, ACHIEVEMENTS & CAMPUS SOCIETIES */}
+      {/* SECTION 06: ACHIEVEMENTS & COMPETITIONS */}
       <section
         id="achievements"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
         <SectionHeader
           index="06"
-          label="Authenticated Badges & Memberships"
-          title="Experience & Societies"
+          label="ACHIEVEMENTS & COMPETITIONS"
+          title="Achievements & Competitions"
         />
 
-        <div className="space-y-12">
-          <div>
-            <p className="font-mono-ui text-xs uppercase tracking-[0.14em] text-[#9A968E] mb-4">
-              Authenticated Badges &amp; Roles
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {ACHIEVEMENTS.map((item) => (
-                <div
-                  key={item.title}
-                  className="border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-5 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        {getAchievementIcon(item.title)}
-                        <h3 className="text-base font-semibold text-[#EAE6DF]">{item.title}</h3>
-                      </div>
-                      <span
-                        className={`shrink-0 rounded border px-2 py-0.5 font-mono-ui text-[10px] uppercase tracking-[0.08em] ${
-                          STATUS_BADGE_STYLE[item.badge] || 'border-[#EAE6DF]/25 text-[#EAE6DF]'
-                        }`}
-                      >
-                        {item.badge}
-                      </span>
-                    </div>
-                    <p className="text-sm leading-relaxed text-[#C8C4BC]">{item.description}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {ACHIEVEMENTS.map((item, idx) => (
+            <TiltCard
+              key={item.title}
+              className={`border bg-[#0B0B0B]/90 backdrop-blur-sm rounded-lg p-5 flex flex-col justify-between gap-4 hover:border-[#EAE6DF]/40 ${
+                idx === 0 ? 'border-[#EAB308]/35' : 'border-[#EAE6DF]/15'
+              }`}
+            >
+              <div className="space-y-2">
+                <div className="tilt-elevate flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    {getAchievementIcon(item.title)}
+                    <h3 className="text-base font-semibold text-[#EAE6DF]">{item.title}</h3>
                   </div>
-
-                  <div className="pt-3 border-t border-[#EAE6DF]/10">
-                    {item.sourceUrl ? (
-                      <ExternalLink href={item.sourceUrl}>{item.sourceLabel}</ExternalLink>
-                    ) : (
-                      <span className="font-mono-ui text-xs text-[#9A968E]">
-                        {item.sourceLabel}
-                      </span>
-                    )}
-                  </div>
+                  <span
+                    className={`shrink-0 rounded border px-2 py-0.5 font-mono-ui text-[10px] uppercase tracking-[0.08em] ${
+                      STATUS_BADGE_STYLE[item.badge] || 'border-[#EAE6DF]/25 text-[#EAE6DF]'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
                 </div>
-              ))}
-            </div>
-          </div>
+                {item.meta && (
+                  <p className="font-mono-ui text-[11px] uppercase tracking-[0.08em] text-[#9A968E]">
+                    {item.meta}
+                  </p>
+                )}
+                {item.role && (
+                  <p className="text-xs font-medium text-[#EAE6DF]">{item.role}</p>
+                )}
+                <p className="text-sm leading-relaxed text-[#C8C4BC]">{item.description}</p>
+              </div>
 
-          <div>
-            <p className="font-mono-ui text-xs uppercase tracking-[0.14em] text-[#9A968E] mb-4">
-              Campus Societies &amp; Active Memberships
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {SOCIETIES.map((soc) => (
-                <div
-                  key={soc.name}
-                  className="border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-5 space-y-2"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <UsersIcon className="w-4 h-4 text-[#3B82F6]" />
-                      <h3 className="text-base font-semibold text-[#EAE6DF]">{soc.name}</h3>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded border px-2 py-0.5 font-mono-ui text-[10px] uppercase tracking-[0.08em] ${STATUS_BADGE_STYLE.MEMBER}`}
-                    >
-                      {soc.badge}
-                    </span>
-                  </div>
-                  <p className="text-sm leading-relaxed text-[#C8C4BC]">{soc.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
+              <div className="tilt-elevate pt-3 border-t border-[#EAE6DF]/10 flex flex-wrap items-center gap-5">
+                {item.links ? (
+                  item.links.map((lnk) => (
+                    <ExternalLink key={lnk.label} href={lnk.href}>
+                      {lnk.label}
+                    </ExternalLink>
+                  ))
+                ) : (
+                  <ExternalLink href={item.sourceUrl}>{item.sourceLabel}</ExternalLink>
+                )}
+              </div>
+            </TiltCard>
+          ))}
         </div>
       </section>
 
-      {/* 7. EDUCATION */}
+      {/* SECTION 07: CAMPUS CLUBS */}
+      <section
+        id="clubs"
+        className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
+      >
+        <SectionHeader
+          index="07"
+          label="CAMPUS CLUBS"
+          title="Campus Clubs"
+        />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {SOCIETIES.map((soc) => (
+            <div
+              key={soc.name}
+              className="border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-5 space-y-2 transition-all duration-300 hover:-translate-y-1 hover:border-[#EAE6DF]/40"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <UsersIcon className="w-4 h-4 text-[#3B82F6]" />
+                  <h3 className="text-base font-semibold text-[#EAE6DF]">{soc.name}</h3>
+                </div>
+                <span
+                  className={`shrink-0 rounded border px-2 py-0.5 font-mono-ui text-[10px] uppercase tracking-[0.08em] ${STATUS_BADGE_STYLE.MEMBER}`}
+                >
+                  {soc.badge}
+                </span>
+              </div>
+              <p className="text-sm leading-relaxed text-[#C8C4BC]">{soc.description}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* SECTION 08: EDUCATION */}
       <section
         id="education"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
-        <SectionHeader index="07" label="Academic Background" title="Education" />
+        <SectionHeader
+          index="08"
+          label="ACADEMIC TIMELINE"
+          title="Education"
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {EDUCATION.map((edu) => (
-            <div
-              key={edu.degree}
-              className="border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-6 space-y-2.5"
-            >
-              <div className="flex items-center gap-2 text-[#9A968E]">
-                <GraduationIcon className="w-4 h-4 text-[#EAE6DF]" />
-                <p className="font-mono-ui text-xs uppercase tracking-[0.1em]">{edu.period}</p>
-              </div>
-              <h3 className="text-base font-semibold text-[#EAE6DF] leading-snug">{edu.degree}</h3>
-              <p className="text-sm leading-relaxed text-[#A39F96]">{edu.institution}</p>
-            </div>
-          ))}
-        </div>
+        <EducationTimeline />
       </section>
 
-      {/* 8. CONTACT */}
+      {/* SECTION 09: CONTACT */}
       <footer
         id="contact"
         className="mx-auto max-w-6xl px-5 py-20 md:px-8 md:py-28 border-t border-[#EAE6DF]/15"
       >
-        <SectionHeader index="08" label="Direct Channels & Profiles" title="Contact" />
+        <SectionHeader index="09" label="CONTACT" title="Contact" />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
-          {CONTACT.map((c) => (
-            <a
-              key={c.label}
-              href={c.href}
-              target={c.href.startsWith('mailto:') ? undefined : '_blank'}
-              rel={c.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-              className="group border border-[#EAE6DF]/15 bg-[#0B0B0B] rounded-lg p-5 hover:border-[#EAE6DF]/45 transition-colors flex items-start gap-3.5"
-            >
-              <div className="mt-0.5 shrink-0 rounded-md border border-[#EAE6DF]/15 bg-[#121212] p-2.5">
-                {getContactIcon(c.label)}
-              </div>
-              <div className="min-w-0">
-                <p className="font-mono-ui text-[11px] uppercase tracking-[0.12em] text-[#9A968E] mb-1">
-                  {c.label}
-                </p>
-                <p className="text-sm font-medium text-[#EAE6DF] break-all group-hover:underline underline-offset-4">
-                  {c.value} ↗
-                </p>
-              </div>
-            </a>
-          ))}
-        </div>
+        <ContactPanel />
 
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-[#EAE6DF]/12 pt-8 font-mono-ui text-xs uppercase tracking-[0.1em] text-[#777777]">
+        <div className="mt-16 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-[#EAE6DF]/12 pt-8 font-mono-ui text-xs uppercase tracking-[0.1em] text-[#777777]">
           <span>© 2026 KUMAR DIPANKAR SAHOO</span>
           <span>RAW WEBGL2 + REACT + TAILWIND CSS</span>
         </div>
