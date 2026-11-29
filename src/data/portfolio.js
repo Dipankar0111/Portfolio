@@ -1,141 +1,189 @@
 export const CONFIG = {
   brandName: 'KUMAR DIPANKAR SAHOO',
-  roleSubtitle: 'AI/ML & SOFTWARE DEVELOPER',
+  roleSubtitle: 'CS & AI DEVELOPER',
   wordmark: 'DIPANKAR',
   workCount: '04',
-  locationLabel: 'PUNE, IN · ADYPU 2030',
-  availabilityLabel: 'OPEN FOR AI/ML & SWE INTERNSHIPS',
-  // Optional: drop your own portrait + depth map in /public and set paths here
-  // e.g. portraitUrl: '/portrait.jpg', depthMapUrl: '/depth.png'
-  // Leave empty to use the built-in procedural 100k+ point-cloud portrait bust.
-  portraitUrl: '',
+  locationLabel: "B.TECH CS & AI // NST ADYPU '30",
+  availabilityLabel: 'SCROLL TO EXPLORE ↓',
+  portraitUrl: '/portrait.jpg',
   depthMapUrl: '',
-  particleCount: 108000,
+  particleCount: 160000,
 };
 
 export const ABOUT = {
   name: 'Kumar Dipankar Sahoo',
   academicStatus:
-    'First-year Undergraduate student pursuing B.Tech in Computer Science and Engineering (AI & ML specialization) at Newton School of Technology, Ajeenkya DY Patil University (ADYPU), Pune, Maharashtra (Expected Graduation: 2030).',
-  summary:
-    'I am a first-year B.Tech Computer Science and AI/ML undergraduate at Newton School of Technology, ADYPU (Class of 2030), building full-stack AI tools, 3D web simulations, and quantitative alpha models. My technical focus spans Python, JavaScript, Go, REST APIs, and statistical modeling, alongside active open-source exploration in Apache Superset and Google Summer of Code (GSoC) 2027 preparation. My objective is to secure software engineering and AI/ML internships where I can contribute to production backend systems and applied machine learning workflows.',
+    'First-year Undergraduate pursuing B.Tech in Computer Science and Engineering (AI & ML) at Newton School of Technology, Ajeenkya DY Patil University (ADYPU), Pune, Maharashtra (Expected Graduation: 2030).',
+  bio: 'I am a first-year B.Tech Computer Science and AI/ML undergraduate at Newton School of Technology, ADYPU (Batch of 2030), building AI-assisted productivity workspaces, 3D forensic simulations, and quantitative alpha models. I have learned HTML, CSS, and Python, am currently learning JavaScript and Go while contributing to open-source ecosystems such as Apache Superset, and am focused on mastering backend engineering, data structures & algorithms, and applied machine learning.',
 };
 
-export const SKILLS = [
+export const SKILLS_MATRIX = [
   {
-    category: 'Languages',
+    title: 'LANGUAGES',
+    tag: 'LANG',
     items: [
       {
         name: 'Python',
-        proofs: [
+        status: 'Comfortable',
+        subtitle: 'Scripting & Problem Solving',
+        links: [
           { label: 'S&AI-Projects PRs', href: '#sai-contributions' },
+          { label: 'WorldQuant BRAIN', href: 'https://platform.worldquantbrain.com/profile/performance' },
+        ],
+      },
+      {
+        name: 'HTML5',
+        status: 'Familiar',
+        subtitle: 'Page Structure & Markup',
+        links: [{ label: 'Nirman Repo', href: 'https://github.com/Dipankar0111/Nirman' }],
+      },
+      {
+        name: 'CSS3',
+        status: 'Basics',
+        subtitle: 'Styling & Basic Layouts',
+        links: [{ label: 'Nirman Repo', href: 'https://github.com/Dipankar0111/Nirman' }],
+      },
+      {
+        name: 'Go',
+        status: 'Learning',
+        subtitle: 'Backend & Systems Programming',
+        links: [{ label: 'GitHub Profile', href: 'https://github.com/Dipankar0111' }],
+      },
+    ],
+  },
+  {
+    title: 'FRONTEND & WEB',
+    tag: 'WEB_DEV',
+    items: [
+      {
+        name: 'JavaScript',
+        status: 'Learning',
+        subtitle: 'Interactive Web & App Logic',
+        links: [{ label: 'AIO Repo', href: 'https://github.com/Dipankar0111/AIO' }],
+      },
+      {
+        name: 'React',
+        status: 'Learning',
+        subtitle: 'Interactive UI Components',
+        links: [{ label: 'GitHub Profile', href: 'https://github.com/Dipankar0111' }],
+      },
+      {
+        name: 'Tailwind CSS',
+        status: 'Familiar',
+        subtitle: 'Utility-First Styling',
+        links: [{ label: 'GitHub Profile', href: 'https://github.com/Dipankar0111' }],
+      },
+      {
+        name: 'Vite',
+        status: 'Familiar',
+        subtitle: 'Project Setup & Bundling',
+        links: [{ label: 'GitHub Profile', href: 'https://github.com/Dipankar0111' }],
+      },
+      {
+        name: 'Git & GitHub',
+        status: 'Familiar',
+        subtitle: 'Version Control & Repositories',
+        links: [{ label: 'GitHub Profile', href: 'https://github.com/Dipankar0111' }],
+      },
+    ],
+  },
+  {
+    title: 'TOOLS & PLATFORMS',
+    tag: 'TOOLS',
+    items: [
+      {
+        name: 'Vercel',
+        status: 'Familiar',
+        subtitle: 'Project Deployment & Hosting',
+        links: [{ label: 'AIO Live', href: 'https://aio-five-sand.vercel.app/' }],
+      },
+      {
+        name: 'WorldQuant BRAIN',
+        status: 'Active',
+        subtitle: 'FASTEXPR & Signal Testing',
+        links: [
           {
-            label: 'WorldQuant BRAIN Alpha Modeling',
+            label: 'Performance Profile',
             href: 'https://platform.worldquantbrain.com/profile/performance',
           },
         ],
       },
       {
-        name: 'JavaScript',
-        proofs: [
-          { label: 'AIO', href: 'https://github.com/Dipankar0111/AIO' },
-          { label: 'SURAAG AI', href: 'https://github.com/Dipankar0111/SURAAG-SIH' },
-          { label: 'Abhyas', href: 'https://github.com/Dipankar0111/Abhyas' },
-        ],
+        name: 'Groq API',
+        status: 'Exploring',
+        subtitle: 'API Integration & Prototyping',
+        links: [{ label: 'AIO Repo', href: 'https://github.com/Dipankar0111/AIO' }],
       },
       {
-        name: 'HTML5 & CSS3',
-        proofs: [
-          { label: 'Nirman (TWM)', href: 'https://github.com/Dipankar0111/Nirman' },
-          { label: 'Abhyas', href: 'https://github.com/Dipankar0111/Abhyas' },
-        ],
-      },
-      {
-        name: 'Go',
-        note: 'Currently Learning — targeting backend and cloud-native open-source contributions',
-        proofs: [],
+        name: 'n8n',
+        status: 'Basics',
+        subtitle: 'Workflow Automation',
+        links: [{ label: 'GitHub Profile', href: 'https://github.com/Dipankar0111' }],
       },
     ],
   },
   {
-    category: 'Frameworks, Libraries & APIs',
+    title: 'CORE INTERESTS',
+    tag: 'INTERESTS',
     items: [
       {
-        name: 'Groq LLM API',
-        proofs: [{ label: 'AIO', href: 'https://github.com/Dipankar0111/AIO' }],
+        name: 'Competitive Programming',
+        status: 'Active',
+        subtitle: 'Codeforces Practice & Contests',
+        links: [{ label: 'Codeforces', href: 'https://codeforces.com/profile/Kumar_Sahoo1' }],
       },
       {
-        name: 'Three.js / WebGL 3D Rendering',
-        proofs: [{ label: 'SURAAG AI', href: 'https://github.com/Dipankar0111/SURAAG-SIH' }],
+        name: 'Data Structures & Algorithms',
+        status: 'Learning',
+        subtitle: 'Foundational Problem Solving',
+        links: [{ label: 'Codeforces', href: 'https://codeforces.com/profile/Kumar_Sahoo1' }],
+      },
+      {
+        name: 'AI/ML Applications',
+        status: 'Exploring',
+        subtitle: 'Hackathon Concepts & Prototypes',
+        links: [{ label: 'SURAAG AI Repo', href: 'https://github.com/Dipankar0111/SURAAG-SIH' }],
+      },
+      {
+        name: 'Software Development',
+        status: 'Learning',
+        subtitle: 'Hands-on Project Building & Open Source (Apache Superset)',
+        links: [{ label: 'GitHub Profile', href: 'https://github.com/Dipankar0111' }],
       },
     ],
-  },
-  {
-    category: 'Developer Tools & Workflows',
-    items: [
-      {
-        name: 'Git & GitHub Pull Request Workflows',
-        proofs: [
-          { label: 'github.com/Dipankar0111', href: 'https://github.com/Dipankar0111' },
-          { label: 'S&AI-Projects PRs', href: '#sai-contributions' },
-        ],
-      },
-      {
-        name: 'Linux CLI, Vercel Deployment & Local Open-Source Setup',
-        note: 'Apache Superset local development setup & live Vercel deployments',
-        proofs: [
-          { label: 'SURAAG Live', href: 'https://suraag-sih.vercel.app/' },
-          { label: 'AIO Live', href: 'https://aio-five-sand.vercel.app/' },
-        ],
-      },
-    ],
-  },
-];
-
-export const ROADMAP = [
-  {
-    stage: 'Learned',
-    detail: 'Python (fundamentals, recursion, data structures), HTML5, CSS3, Linux CLI, Git/GitHub workflows.',
-  },
-  {
-    stage: 'Currently Learning',
-    detail:
-      'JavaScript, Go, REST APIs, database architecture, and open-source contribution workflows in Apache Superset.',
-  },
-  {
-    stage: 'Want to Learn Next',
-    detail:
-      'Distributed backend systems, production system design, and large-scale open-source engineering for GSoC 2027.',
   },
 ];
 
 export const SAI_CONTRIBUTIONS = {
   repoName: 'S&AI-Projects',
-  repoUrl: '', // Insert exact S&AI-Projects repository URL here
+  repoUrl: '',
   repoPlaceholder: '[INSERT EXACT S&AI-PROJECTS REPO URL]',
   githubHandle: 'Dipankar0111',
   githubUrl: 'https://github.com/Dipankar0111',
   pullRequests: [
     {
-      taskId: '[INSERT TASK ID, e.g., Bigram Model Part 1]',
+      label: 'PR #1',
+      taskId: '[INSERT TASK ID]',
       prUrl: '',
-      prPlaceholder: '[INSERT DIRECT GITHUB PR URL]',
-      modifications: '[INSERT SPECIFIC FILES/FUNCTIONS MODIFIED]',
-      rationale: '[INSERT TECHNICAL RATIONALE, e.g., tokenization and frequency pair extraction logic]',
+      prPlaceholder: '[INSERT DIRECT GITHUB PR LINK]',
+      modifications: '[INSERT FILES/FUNCTIONS MODIFIED]',
+      rationale: '[INSERT TECHNICAL RATIONALE]',
     },
     {
-      taskId: '[INSERT TASK ID, e.g., Bigram Model Part 2]',
+      label: 'PR #2',
+      taskId: '[INSERT TASK ID]',
       prUrl: '',
-      prPlaceholder: '[INSERT DIRECT GITHUB PR URL]',
-      modifications: '[INSERT SPECIFIC FILES/FUNCTIONS MODIFIED]',
-      rationale: '[INSERT TECHNICAL RATIONALE, e.g., conditional probability matrix and smoothing]',
+      prPlaceholder: '[INSERT DIRECT GITHUB PR LINK]',
+      modifications: '[INSERT FILES/FUNCTIONS MODIFIED]',
+      rationale: '[INSERT TECHNICAL RATIONALE]',
     },
     {
-      taskId: '[INSERT TASK ID, e.g., Bigram Model Part 3]',
+      label: 'PR #3',
+      taskId: '[INSERT TASK ID]',
       prUrl: '',
-      prPlaceholder: '[INSERT DIRECT GITHUB PR URL]',
-      modifications: '[INSERT SPECIFIC FILES/FUNCTIONS MODIFIED]',
-      rationale: '[INSERT TECHNICAL RATIONALE, e.g., next-word prediction sampling and edge-case handling]',
+      prPlaceholder: '[INSERT DIRECT GITHUB PR LINK]',
+      modifications: '[INSERT FILES/FUNCTIONS MODIFIED]',
+      rationale: '[INSERT TECHNICAL RATIONALE]',
     },
   ],
 };
@@ -144,107 +192,117 @@ export const PROJECTS = [
   {
     index: '01',
     title: 'SURAAG AI',
-    subtitle: 'Investigative & 3D Crime-Scene Reconstruction Platform (Smart India Hackathon Project)',
-    problem:
-      'Forensic and investigative teams struggle to organize fragmented digital evidence and reconstruct spatial crime scenes accurately from static 2D records.',
-    architecture:
-      'Built an integrated digital investigation platform combining a structured evidence vault with an interactive browser-based 3D crime-scene reconstruction simulator for spatial analysis and walkthroughs.',
-    stack: ['JavaScript', 'Three.js', 'HTML5', 'CSS3'],
-    role: 'Developed the Three.js 3D crime-scene reconstruction simulator and served as Debugger for Team Syndicate IX.',
-    github: 'https://github.com/Dipankar0111/SURAAG-SIH',
+    subtitle: '3D Crime-Scene Reconstruction & Investigation Platform (Smart India Hackathon)',
+    role: 'Debugger & 3D Simulator Developer (Team Syndicate IX)',
+    summary:
+      'Built an investigative intelligence platform featuring a structured evidence vault and an interactive Three.js 3D crime-scene reconstruction simulator to help investigators visualize and analyze spatial crime scenes.',
+    stack: ['Three.js', 'JavaScript', 'HTML5', 'CSS3', 'Vercel'],
     live: 'https://suraag-sih.vercel.app/',
+    github: 'https://github.com/Dipankar0111/SURAAG-SIH',
   },
   {
     index: '02',
     title: 'AIO (All-In-One)',
-    subtitle: 'Groq-Powered AI Productivity & Scheduler Workspace',
-    problem:
-      'Students and developers constantly switch between separate apps for AI assistance, note-taking, task tracking, and daily scheduling, losing context across workflows.',
-    architecture:
-      'Created a unified browser productivity suite powered by user-supplied Groq API keys, integrating an AI assistant bot, a "Snap-to-Notes" extractor pipeline, a persistent notepad, a to-do task manager, and an automated daily calendar scheduler.',
-    stack: ['JavaScript', 'Groq LLM API', 'HTML5', 'CSS3', 'Vercel'],
-    role: 'Solo developer — architected the Groq API integration, Snap-to-Notes extraction flow, and unified calendar/to-do/notepad state synchronization.',
-    github: 'https://github.com/Dipankar0111/AIO',
+    subtitle: 'Groq-Powered AI Assistant & Daily Scheduler',
+    role: 'Creator & Solo Developer',
+    summary:
+      'Unified productivity workspace where users connect their Groq API key to interact with an AI assistant bot, extract notes via a Snap-to-Notes pipeline, manage a to-do list, write in a notepad, and organize tasks on an integrated calendar.',
+    stack: ['JavaScript', 'Groq API', 'HTML5', 'CSS3', 'Vercel'],
     live: 'https://aio-five-sand.vercel.app/',
+    github: 'https://github.com/Dipankar0111/AIO',
   },
   {
     index: '03',
     title: 'Abhyas',
-    subtitle: 'Academic Notes & Chapter-Wise Mock Test Hub',
-    problem:
-      'Students preparing for semester exams lack a centralized platform that pairs consolidated chapter notes directly with self-assessment practice tests.',
-    architecture:
-      'Built a structured study portal organizing combined chapter-wise notes alongside interactive chapter mock tests for streamlined exam revision.',
+    subtitle: 'Consolidated Chapter Notes & Mock Test Platform',
+    role: 'Creator & Developer',
+    summary:
+      'Academic revision hub combining structured chapter-wise study notes with interactive chapter mock tests so students can study concepts and test recall in a single workflow.',
     stack: ['HTML5', 'CSS3', 'JavaScript', 'Vercel'],
-    role: 'Structured and uploaded consolidated chapter notes and built the chapter-wise mock test study interface.',
-    github: 'https://github.com/Dipankar0111/Abhyas',
     live: 'https://abhyas-gilt.vercel.app/',
+    github: 'https://github.com/Dipankar0111/Abhyas',
   },
   {
     index: '04',
-    title: 'Nirman (Trip With Me — TWM)',
-    subtitle: 'Travel Discovery Web Experience',
-    problem:
-      'Needed a clean, accessible web showcase to present curated travel itineraries and destination guides without heavy frontend dependencies.',
-    architecture:
-      'Designed and built a pure semantic HTML5 and custom CSS3 travel website ("Trip With Me") focusing on responsive layout structure and visual storytelling.',
-    stack: ['HTML5', 'CSS3 (Zero external frameworks)'],
-    role: 'Solo creator — designed and coded the complete static architecture from scratch as my foundational web development project.',
-    github: 'https://github.com/Dipankar0111/Nirman',
+    title: 'Nirman',
+    subtitle: 'Trip With Me (TWM)',
+    role: 'Creator & Solo Developer',
+    summary:
+      'Foundational travel showcase website ("Trip With Me") engineered from scratch using pure semantic HTML5 and custom CSS3 without external frontend frameworks.',
+    stack: ['HTML5', 'CSS3', 'Vercel'],
     live: 'https://nirman-five.vercel.app/',
-  },
-];
-
-export const EDUCATION = [
-  {
-    degree: 'B.Tech in Computer Science and Engineering (AI & ML)',
-    institution: 'Newton School of Technology, Ajeenkya DY Patil University (ADYPU), Pune, Maharashtra',
-    period: '2026 – 2030 (Expected Graduation: 2030)',
-  },
-  {
-    degree: 'Higher Secondary (Class 11 & 12, Science)',
-    institution: 'Rajdhani Higher Secondary School, Baramunda, Bhubaneswar, Odisha',
-    period: 'Graduated 2025',
-  },
-  {
-    degree: 'Secondary School (Class 10)',
-    institution: 'Govt. Nodal High School, Phase-2, Sailashree Vihar, Bhubaneswar, Odisha',
-    period: 'Completed 2023 (Ranked in Top 10 of class)',
+    github: 'https://github.com/Dipankar0111/Nirman',
   },
 ];
 
 export const ACHIEVEMENTS = [
   {
     title: 'WorldQuant BRAIN Quantitative Research Consultant Contributor (2026)',
-    detail:
-      'Formulating and backtesting statistical alpha signals on USA TOP3000 equities in the WorldQuant Consultant Accelerator Program.',
-    verificationUrl: 'https://platform.worldquantbrain.com/profile/performance',
-    verificationLabel: 'WorldQuant Profile',
-  },
-  {
-    title: 'Project Archon — NST Software Development Club (NST-SDC) (2026)',
-    detail: 'Completed the month-long software development and engineering fellowship program.',
-    verificationUrl: '',
-    verificationLabel: '[LINK ATTACHED ARCHON CERTIFICATE PDF]',
-  },
-  {
-    title: 'VESTRA: The Last Market — Earth 2080 (October 23, 2026)',
-    detail:
-      'Competed in the live corporate trading and negotiation strategy simulation at Newton School of Technology, ADYPU.',
-    verificationUrl: '',
-    verificationLabel: '[LINK ATTACHED VESTRA CERTIFICATE/PROOF]',
+    badge: 'ACTIVE',
+    sourceLabel: 'WorldQuant BRAIN Proof',
+    sourceUrl: 'https://platform.worldquantbrain.com/profile/performance',
+    description:
+      'Formulating and testing statistical alpha signals in FASTEXPR on USA TOP3000 equities.',
   },
   {
     title: 'Smart India Hackathon (SIH) 2026 — Team Syndicate IX',
-    detail: 'Built SURAAG AI and served as team debugger.',
-    verificationUrl: 'https://github.com/Dipankar0111/SURAAG-SIH',
-    verificationLabel: 'GitHub Repository',
+    badge: 'VERIFIED',
+    sourceLabel: 'SURAAG AI Proof',
+    sourceUrl: 'https://github.com/Dipankar0111/SURAAG-SIH',
+    description: 'Built SURAAG AI 3D crime-scene simulator and served as team debugger.',
   },
   {
-    title: 'Competitive Programming on Codeforces (Active)',
-    detail: 'Solving algorithmic and data-structure challenges.',
-    verificationUrl: 'https://codeforces.com/profile/Kumar_Sahoo1',
-    verificationLabel: 'Codeforces Profile',
+    title: 'Codeforces Competitive Programmer (2026)',
+    badge: 'RANKED',
+    sourceLabel: 'Codeforces Proof',
+    sourceUrl: 'https://codeforces.com/profile/Kumar_Sahoo1',
+    description: 'Solving algorithmic and data-structure problems.',
+  },
+  {
+    title: 'Project Archon — NST Software Development Club (2026)',
+    badge: 'VERIFIED',
+    sourceLabel: '[LINK ATTACHED ARCHON CERTIFICATE PDF]',
+    sourceUrl: '',
+    description: 'Completed NST-SDC engineering fellowship program.',
+  },
+  {
+    title: 'VESTRA: The Last Market — Earth 2080 (October 23, 2026)',
+    badge: 'COMPLETED',
+    sourceLabel: '[LINK ATTACHED VESTRA CERTIFICATE PDF]',
+    sourceUrl: '',
+    description:
+      'Competed in live corporate trading and negotiation simulation at NST ADYPU.',
+  },
+];
+
+export const SOCIETIES = [
+  {
+    name: 'NST - SDC (Software Development Club)',
+    badge: 'MEMBER',
+    description: 'Active developer club member at Newton School of Technology, ADYPU.',
+  },
+  {
+    name: 'Orators Club',
+    badge: 'MEMBER',
+    description: 'Active member of the Orators Club at Newton School of Technology, ADYPU.',
+  },
+];
+
+export const EDUCATION = [
+  {
+    degree: 'B.Tech in Computer Science & Engineering (AI & ML)',
+    institution: 'Newton School of Technology, Ajeenkya DY Patil University (ADYPU), Pune, Maharashtra',
+    period: 'Expected Graduation: 2030',
+  },
+  {
+    degree: 'Class 11 & 12 (Higher Secondary)',
+    institution: 'Rajdhani Higher Secondary School, Baramunda, Bhubaneswar, Odisha',
+    period: 'Higher Secondary',
+  },
+  {
+    degree: 'Class 10 (Secondary)',
+    institution: 'Govt. Nodal High School, Phase-2, Sailashree Vihar, Bhubaneswar, Odisha',
+    period: 'Ranked in Top 10 of class',
   },
 ];
 

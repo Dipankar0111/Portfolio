@@ -85,10 +85,10 @@ void main() {
   gl_Position = vec4(projected * 1.65, -rotatedPos.z * 0.25, 1.0);
 
   float dispMag = length(aDisplacement);
-  gl_PointSize = clamp(aSize * uDpr * (1.55 / zDepth) * (1.0 + rippleBoost * 0.45), 1.0, 6.0);
+  gl_PointSize = clamp(aSize * uDpr * (1.38 / zDepth) * (1.0 + rippleBoost * 0.35), 1.15, 3.0);
 
-  vBrightness = clamp(aLuminance * 0.78 + cursorLight * 0.55 + rippleBoost * 0.65 - dispMag * 0.35, 0.08, 1.35);
-  vHighlight = clamp(cursorLight * 0.7 + rippleBoost * 0.6, 0.0, 1.0);
+  vBrightness = clamp(aLuminance * 1.15 + cursorLight * 0.42 + rippleBoost * 0.5 - dispMag * 0.2, 0.26, 1.0);
+  vHighlight = clamp(cursorLight * 0.75 + rippleBoost * 0.6, 0.0, 1.0);
 }
 `;
 
@@ -105,13 +105,13 @@ void main() {
   float r = length(coord);
   if (r > 0.5) discard;
 
-  // Soft circular light-point falloff
-  float alpha = smoothstep(0.5, 0.08, r) * clamp(vBrightness, 0.0, 1.0);
-  vec3 baseIvory = vec3(0.918, 0.902, 0.875); // #EAE6DF
-  vec3 warmPeak = vec3(1.0, 0.988, 0.965);
+  // Razor-sharp stippled light point
+  float alpha = smoothstep(0.5, 0.1, r) * clamp(vBrightness, 0.28, 1.0);
+  vec3 baseIvory = vec3(0.93, 0.915, 0.89);
+  vec3 warmPeak = vec3(1.0, 0.99, 0.97);
   vec3 color = mix(baseIvory, warmPeak, vHighlight);
 
-  fragColor = vec4(color * vBrightness, alpha * 0.92);
+  fragColor = vec4(color, alpha);
 }
 `;
 
@@ -278,13 +278,100 @@ function loadImagePixels(url) {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      const size = 384;
+      // High-resolution portrait grid preserving exact aspect ratio
+      const w = 420;
+      const h = Math.round((img.height / img.width) * w);
       const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
+      canvas.width = w;
+      canvas.height = h;
       const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, size, size);
-      resolve({ data: ctx.getImageData(0, 0, size, size).data, width: size, height: size });
+      ctx.drawImage(img, 0, 0, w, h);
+
+      const src = ctx.getImageData(0, 0, w, h);
+      const lumData = new Uint8ClampedArray(src.data.length);
+      const depthData = new Uint8ClampedArray(src.data.length);
+
+      const getLumAt = (px, py) => {
+        const cx = Math.max(0, Math.min(w - 1, px));
+        const cy = Math.max(0, Math.min(h - 1, py));
+        const i = (cy * w + cx) * 4;
+        return (src.data[i] * 0.299 + src.data[i + 1] * 0.587 + src.data[i + 2] * 0.114) / 255;
+      };
+
+      for (let py = 0; py < h; py++) {
+        for (let px = 0; px < w; px++) {
+          const i = (py * w + px) * 4;
+          const r = src.data[i];
+          const g = src.data[i + 1];
+          const b = src.data[i + 2];
+
+          const nx = (px / w) * 2 - 1;
+          const ny = 1 - (py / h) * 2;
+
+          // Key out scanned photo frame and pure crimson studio background (never warm skin tones)
+          const isOuterFrame = Math.abs(nx) > 0.89 || ny > 0.91 || ny < -0.92;
+          const isRedBackdrop = r > 110 && g < 85 && b < 85 && r > g * 1.85 && r > b * 1.85;
+
+          if (isOuterFrame || isRedBackdrop) {
+            lumData[i + 3] = 0;
+            continue;
+          }
+
+          // Exact grayscale luminance + gentle unsharp mask for crisp eyes, glasses, lips & hair texture
+          const rawLum = (r * 0.299 + g * 0.587 + b * 0.114) / 255;
+          const localAvg =
+            (getLumAt(px - 3, py) +
+              getLumAt(px + 3, py) +
+              getLumAt(px, py - 3) +
+              getLumAt(px, py + 3)) *
+            0.25;
+          const gx = getLumAt(px + 1, py) - getLumAt(px - 1, py);
+          const gy = getLumAt(px, py + 1) - getLumAt(px, py - 1);
+          const edge = Math.min(0.45, Math.hypot(gx, gy) * 2.2);
+
+          // Preserve hair silhouette & strands (dark pixels get subtle strand boost + rim visibility)
+          const isHairRegion = ny > 0.18 && rawLum < 0.22;
+          let styledLum = Math.pow(rawLum, 0.84) * 0.88 + (rawLum - localAvg) * 0.55 + edge * 0.45;
+          if (isHairRegion) {
+            styledLum = Math.max(styledLum, 0.22 + edge * 0.65);
+          } else {
+            styledLum = Math.max(styledLum, 0.14);
+          }
+
+          // Soft anti-aliased edge feathering only near pure red backdrop
+          if (r > 100 && g < 105 && b < 105 && r > g * 1.55 && r > b * 1.55) {
+            styledLum *= 0.28;
+          }
+
+          // Gentle bottom fade so shirt dissolves into obsidian
+          if (ny < -0.68) {
+            styledLum *= Math.max(0, 1 - (-0.68 - ny) * 3.5);
+          }
+
+          // Smooth 3D head & shoulders depth envelope
+          const headEll = Math.pow(nx / 0.42, 2) + Math.pow((ny - 0.18) / 0.48, 2);
+          const headDome = headEll < 1 ? Math.sqrt(1 - headEll) * 0.65 : 0;
+          const shoulderEll = Math.pow(nx / 0.92, 2) + Math.pow((ny + 0.65) / 0.48, 2);
+          const shoulderDome = shoulderEll < 1 && ny < -0.18 ? Math.sqrt(1 - shoulderEll) * 0.35 : 0;
+          const noseBoost = Math.exp(-Math.pow(nx / 0.08, 2) - Math.pow((ny - 0.1) / 0.12, 2)) * 0.14;
+          const depth = Math.min(1, Math.max(headDome, shoulderDome) + noseBoost + rawLum * 0.15);
+
+          const lByte = Math.max(0, Math.min(255, Math.round(styledLum * 255)));
+          const dByte = Math.max(0, Math.min(255, Math.round(depth * 255)));
+
+          lumData[i] = lByte;
+          lumData[i + 1] = lByte;
+          lumData[i + 2] = lByte;
+          lumData[i + 3] = lByte > 16 ? 255 : 0;
+
+          depthData[i] = dByte;
+          depthData[i + 1] = dByte;
+          depthData[i + 2] = dByte;
+          depthData[i + 3] = 255;
+        }
+      }
+
+      resolve({ lumData, depthData, width: w, height: h });
     };
     img.onerror = reject;
     img.src = url;
@@ -360,15 +447,14 @@ export default function ValenteHero() {
 
       if (CONFIG.portraitUrl) {
         try {
-          const lumImg = await loadImagePixels(CONFIG.portraitUrl);
-          lumData = lumImg.data;
-          w = lumImg.width;
-          h = lumImg.height;
+          const loaded = await loadImagePixels(CONFIG.portraitUrl);
+          lumData = loaded.lumData;
+          depthData = loaded.depthData;
+          w = loaded.width;
+          h = loaded.height;
           if (CONFIG.depthMapUrl) {
             const depthImg = await loadImagePixels(CONFIG.depthMapUrl);
-            depthData = depthImg.data;
-          } else {
-            depthData = lumData;
+            depthData = depthImg.depthData;
           }
         } catch {
           const proc = generateProceduralPortrait(384);
@@ -404,50 +490,49 @@ export default function ValenteHero() {
       };
 
       let idx = 0;
-      let attempts = 0;
-      const maxAttempts = maxPoints * 12;
+      const aspectRatio = w / h;
 
-      while (idx < maxPoints && attempts < maxAttempts) {
-        attempts++;
-        const px = Math.floor(Math.random() * w);
-        const py = Math.floor(Math.random() * h);
-        const pIdx = (py * w + px) * 4;
-        const alpha = lumData[pIdx + 3] / 255;
-        if (alpha < 0.08) continue;
+      // Ordered stipple grid scan for exact 1:1 facial fidelity (no blurry random clustering)
+      for (let py = 0; py < h && idx < maxPoints; py++) {
+        for (let px = 0; px < w && idx < maxPoints; px++) {
+          const pIdx = (py * w + px) * 4;
+          const alpha = lumData[pIdx + 3] / 255;
+          if (alpha < 0.08) continue;
 
-        const lum = (lumData[pIdx] * 0.299 + lumData[pIdx + 1] * 0.587 + lumData[pIdx + 2] * 0.114) / 255;
-        // Importance sampling: denser points on brighter facial relief
-        if (Math.random() > Math.pow(lum, 0.72) * 1.12) continue;
+          const lum = (lumData[pIdx] * 0.299 + lumData[pIdx + 1] * 0.587 + lumData[pIdx + 2] * 0.114) / 255;
+          // Keep 100% of face, eyes, glasses & hair; light stipple dropout only in darkest shirt shadows
+          if (lum < 0.22 && Math.random() > 0.78) continue;
 
-        const d = getDepth(px, py);
-        const dx = getDepth(px + 2, py) - getDepth(px - 2, py);
-        const dy = getDepth(px, py - 2) - getDepth(px, py + 2);
+          const d = getDepth(px, py);
+          const dx = getDepth(px + 2, py) - getDepth(px - 2, py);
+          const dy = getDepth(px, py - 2) - getDepth(px, py + 2);
 
-        // Map to normalized portrait space anchored toward bottom-center
-        const nx = (px / w) * 2 - 1 + (Math.random() - 0.5) * 0.005;
-        const ny = 1 - (py / h) * 2 + (Math.random() - 0.5) * 0.005;
+          // Exact pixel coordinates with tiny sub-pixel stipple jitter + preserved portrait aspect ratio
+          const nx = ((px + (Math.random() - 0.5) * 0.55) / w) * 2 - 1;
+          const ny = 1 - ((py + (Math.random() - 0.5) * 0.55) / h) * 2;
 
-        targetPos[idx * 3] = nx * 0.72;
-        targetPos[idx * 3 + 1] = ny * 0.72 - 0.14;
-        targetPos[idx * 3 + 2] = d * 0.42 - 0.12;
+          targetPos[idx * 3] = nx * 0.88 * aspectRatio;
+          targetPos[idx * 3 + 1] = ny * 0.88 - 0.02;
+          targetPos[idx * 3 + 2] = d * 0.44 - 0.12;
 
-        // Scattered 3D intro positions
-        const theta = Math.random() * Math.PI * 2;
-        const phi = Math.acos(2 * Math.random() - 1);
-        const rad = 0.85 + Math.random() * 1.65;
-        scatterPos[idx * 3] = Math.sin(phi) * Math.cos(theta) * rad;
-        scatterPos[idx * 3 + 1] = Math.sin(phi) * Math.sin(theta) * rad;
-        scatterPos[idx * 3 + 2] = Math.cos(phi) * rad - 0.4;
+          // Scattered 3D intro positions
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const rad = 0.85 + Math.random() * 1.65;
+          scatterPos[idx * 3] = Math.sin(phi) * Math.cos(theta) * rad;
+          scatterPos[idx * 3 + 1] = Math.sin(phi) * Math.sin(theta) * rad;
+          scatterPos[idx * 3 + 2] = Math.cos(phi) * rad - 0.4;
 
-        // Surface normal from depth gradient
-        const nLen = Math.hypot(-dx * 3.5, -dy * 3.5, 1.0) || 1.0;
-        normals[idx * 3] = (-dx * 3.5) / nLen;
-        normals[idx * 3 + 1] = (-dy * 3.5) / nLen;
-        normals[idx * 3 + 2] = 1.0 / nLen;
+          // Surface normal from depth gradient
+          const nLen = Math.hypot(-dx * 3.5, -dy * 3.5, 1.0) || 1.0;
+          normals[idx * 3] = (-dx * 3.5) / nLen;
+          normals[idx * 3 + 1] = (-dy * 3.5) / nLen;
+          normals[idx * 3 + 2] = 1.0 / nLen;
 
-        luminance[idx] = lum;
-        sizes[idx] = 1.0 + Math.random() * 1.35;
-        idx++;
+          luminance[idx] = lum;
+          sizes[idx] = 0.95 + Math.random() * 0.65;
+          idx++;
+        }
       }
 
       count = idx;
@@ -647,49 +732,55 @@ export default function ValenteHero() {
       className="relative h-[100dvh] w-full overflow-hidden bg-[#050505] select-none"
     >
       {/* Top Navigation Bar (z-30) */}
-      <header className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 py-4 md:px-7 md:py-4 bg-gradient-to-b from-[#050505]/90 via-[#050505]/50 to-transparent">
+      <header className="fixed top-0 left-0 right-0 z-30 flex items-center justify-between px-5 py-3.5 md:px-8 md:py-4 bg-[#050505]/80 backdrop-blur-md border-b border-[#EAE6DF]/10">
         <a
           href="#hero"
-          className="flex items-center gap-2.5 text-[10px] md:text-[11px] uppercase tracking-[0.11em] font-mono-ui"
+          className="flex items-center gap-2.5 text-[11px] uppercase tracking-[0.11em] font-mono-ui"
         >
           {/* 3x2 6-dot grid mark */}
           <span
             aria-hidden="true"
-            className="grid grid-cols-3 gap-[2px] opacity-80"
+            className="grid grid-cols-3 gap-[2.5px] opacity-90"
           >
             {Array.from({ length: 6 }).map((_, i) => (
-              <span key={i} className="h-[2.5px] w-[2.5px] rounded-full bg-[#EAE6DF]" />
+              <span key={i} className="h-[2.5px] w-[2.5px] rounded-full bg-[#F2EFE9]" />
             ))}
           </span>
-          <span className="font-semibold text-[#EAE6DF]">{CONFIG.brandName}</span>
-          <span className="text-[#555555]">/</span>
-          <span className="hidden sm:inline text-[#777777]">{CONFIG.roleSubtitle}</span>
+          <span className="font-semibold text-[#F2EFE9]">{CONFIG.brandName}</span>
+          <span className="hidden md:inline text-[#666666]">//</span>
+          <span className="hidden md:inline text-[#9A968E]">{CONFIG.roleSubtitle}</span>
         </a>
 
-        <nav className="flex items-center gap-5 md:gap-7 text-[10px] md:text-[11px] uppercase tracking-[0.1em] font-mono-ui">
+        <nav className="flex items-center gap-5 md:gap-7 text-[11px] uppercase tracking-[0.1em] font-mono-ui">
           <a
             href="#projects"
-            className="text-[#9A9A9A] hover:text-[#EAE6DF] transition-colors"
+            className="text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
           >
-            WORK<sup className="ml-0.5 text-[8px] text-[#666666]">({CONFIG.workCount})</sup>
+            PROJECTS <span className="text-[#777777]">({CONFIG.workCount})</span>
           </a>
           <a
             href="#sai-contributions"
-            className="hidden sm:inline text-[#9A9A9A] hover:text-[#EAE6DF] transition-colors"
+            className="hidden sm:inline text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
           >
-            S&amp;AI
+            S&amp;AI PRs
+          </a>
+          <a
+            href="#skills"
+            className="hidden md:inline text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
+          >
+            SKILLS
           </a>
           <a
             href="#about"
-            className="text-[#9A9A9A] hover:text-[#EAE6DF] transition-colors"
+            className="text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
           >
             ABOUT
           </a>
           <a
             href="#contact"
-            className="bg-[#EAE6DF] text-[#0A0A0A] px-3 py-1.5 font-semibold tracking-[0.09em] hover:bg-white transition-colors"
+            className="rounded-full bg-[#F2EFE9] text-[#050505] px-4 py-1.5 font-semibold tracking-[0.09em] hover:bg-white transition-colors"
           >
-            CONNECT ↗
+            CONTACT ↗
           </a>
         </nav>
       </header>
@@ -697,9 +788,9 @@ export default function ValenteHero() {
       {/* Background Giant Bodoni Wordmark (z-10) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[8vh] md:top-[6vh] z-10 flex justify-center overflow-hidden px-2"
+        className="pointer-events-none absolute inset-x-0 top-[11vh] md:top-[11.5vh] z-10 flex justify-center overflow-hidden px-4"
       >
-        <h1 className="font-bodoni font-black uppercase text-[#EAE6DF] tracking-[-0.045em] leading-[0.84] text-[19.5vw] md:text-[18.2vw] whitespace-nowrap text-center">
+        <h1 className="font-bodoni font-black uppercase text-[#F2EFE9] tracking-[-0.04em] leading-[0.86] text-[15vw] md:text-[13.8vw] whitespace-nowrap text-center">
           {CONFIG.wordmark}
         </h1>
       </div>
@@ -715,12 +806,9 @@ export default function ValenteHero() {
       <div className="hero-vignette pointer-events-none absolute inset-0 z-20" />
 
       {/* Bottom Micro-Status Bar (z-30) */}
-      <div className="pointer-events-none absolute bottom-4 left-5 right-5 md:left-7 md:right-7 z-30 flex items-center justify-between text-[9px] md:text-[10px] uppercase tracking-[0.12em] text-[#555555] font-mono-ui">
-        <span>• {CONFIG.locationLabel}</span>
-        <span className="hidden md:inline text-[#444444]">
-          MOVE TO RELIGHT · CLICK FOR RIPPLE · SCROLL ↓
-        </span>
-        <span>• {CONFIG.availabilityLabel}</span>
+      <div className="pointer-events-none absolute bottom-4 left-5 right-5 md:left-8 md:right-8 z-30 flex items-center justify-between text-[10px] uppercase tracking-[0.12em] text-[#777777] font-mono-ui">
+        <span>● {CONFIG.locationLabel}</span>
+        <span>{CONFIG.availabilityLabel}</span>
       </div>
     </section>
   );

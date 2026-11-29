@@ -4,15 +4,15 @@
   :root {
     --bg-obsidian: #050505;
     --ink-ivory: #eae6df;
-    --ink-muted: #777777;
-    --ink-subtle: #444444;
-    --border-hairline: rgba(234, 230, 223, 0.12);
+    --ink-muted: #9a968e;
+    --ink-subtle: #555555;
+    --border-hairline: rgba(234, 230, 223, 0.14);
   }
 
   html {
     background-color: #050505;
     color: #eae6df;
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     scroll-behavior: smooth;
   }
 
@@ -37,4 +37,23 @@
     rgba(5, 5, 5, 0) 35%,
     rgba(5, 5, 5, 0.72) 100%
   );
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
