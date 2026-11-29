@@ -86,3 +86,14 @@
 .tilt-elevate {
   transform: translateZ(12px);
 }
+
+@media (pointer: fine) {
+  html,
+  body,
+  a,
+  button,
+  [role='button'],
+  canvas {
+    cursor: none !important;
+  }
+}
