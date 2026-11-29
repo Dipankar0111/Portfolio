@@ -1,151 +1,74 @@
-<div align="center">
+# Kumar Dipankar Sahoo — Developer & S&AI Portfolio
 
-# DIPANKAR // PORTFOLIO
-
-**Editorial Dark Portfolio · Raw WebGL2 Particle Portrait · 3D Scroll Wireframes**
-
-Built with **React 19**, **Vite 6**, **Tailwind CSS v4**, and **Raw WebGL2 (GLSL 300 es)** — engineered for 60fps interactive depth without heavy 3D runtime overhead.
-
-[![Live Repo](https://img.shields.io/badge/GitHub-Dipankar0111%2FPortfolio-EAE6DF?style=for-the-badge&logo=github&logoColor=050505&labelColor=050505)](https://github.com/Dipankar0111/Portfolio)
-[![WebGL2](https://img.shields.io/badge/Engine-Raw_WebGL2_GLSL_300_es-10B981?style=for-the-badge&labelColor=050505)](#webgl2-animation--physics-pipeline)
-[![React 19](https://img.shields.io/badge/React-19-EAE6DF?style=for-the-badge&logo=react&logoColor=EAE6DF&labelColor=050505)](https://react.dev/)
-[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-38BDF8?style=for-the-badge&logo=tailwindcss&logoColor=38BDF8&labelColor=050505)](https://tailwindcss.com/)
-
-</div>
+Personal developer portfolio and Statistics & AI (S&AI) open-source submission showcasing full-stack web builds, Three.js 3D simulations, quantitative alpha research, and verified Git engineering contributions.
 
 ---
 
-## Visual & Design System
+## Key Visual & 3D Architecture
 
-| Token | Value | Usage |
-| :--- | :--- | :--- |
-| **Obsidian Canvas** | `#050505` / `#0B0B0B` | Full-bleed canvas & frosted elevated cards |
-| **Warm Ivory** | `#F2EFE9` / `#EAE6DF` | `DIPANKAR` display wordmark, CTA pills, particle highlights |
-| **Accent Cyan / Emerald / Gold** | `#38BDF8` / `#10B981` / `#EAB308` | Orbital rings, active status indicators, podium & medal tiers |
-| **Display Serif** | `Bodoni Moda` (`700`, `900`) | Edge-to-edge hero wordmark & section headings |
-| **Body Sans** | `Inter` (`400`–`700`) | High-readability summaries, project cards, & credentials |
-| **UI Monospace** | `IBM Plex Mono` (`400`–`600`) | Navbar, status tags, PR task IDs, & micro-labels |
+### 1. Hero 3D Particle & Orbital Ring Motion
+- **Depth-Parallax Stipple Portrait:** Interactive monochrome particle cloud rendered on HTML5 Canvas / WebGL2 with subtle Z-axis breathing and cursor-driven `rotateX` / `rotateY` perspective tilt.
+- **3D Wireframe Orbital Rings:** Dual tilted wireframe rings rotating around the portrait in 3D space, dynamically responding to cursor velocity.
 
----
+### 2. Scroll-Linked Ambient 3D Wireframe Layer
+A lightweight, non-blocking fixed `<canvas>` (`pointer-events-none`) renders section-aware 3D geometric artifacts that shift and rotate with scroll position:
+- **02 // Skills:** Rotating 3D icosahedron mesh representing modular software systems.
+- **03 // S&AI Open-Source Contributions:** Orbiting 3D node-and-edge commit graph structure.
+- **04 // Projects:** Spatial 3D wireframe cube/grid referencing the Three.js crime-scene simulator in **SURAAG AI**.
+- **05 // Quantitative Research:** Undulating 3D mathematical sine/alpha surface wave mesh.
 
-## WebGL2 Animation & 3D Motion Pipeline
+### 3. Interactive 3D Card Tilt & Multi-Layer Parallax
+- Hardware-accelerated `perspective(1000px)` hover tilt (`max 4–6°`) with cursor-tracking specular border highlights across Project cards, S&AI Pull Request cards, and Achievement cards.
+- Elevated inner layers (`translateZ(12px)`) for headers, tags, and tech stack pills.
 
-### 1. Hero Particle Portrait & Tilted Orbital Rings (`src/components/ValenteHero.jsx`)
-
-The hero layers a transparent WebGL2 `<canvas>` (`z-20`) in front of the oversized `Bodoni Moda` wordmark (`z-10`), rendering up to **160,000 depth-mapped light points** (`gl.POINTS`) surrounded by **two tilted 3D wireframe orbital rings** (`gl.LINE_LOOP`).
-
-```mermaid
-flowchart LR
-    A["public/portrait.jpg"] --> B["Offscreen Canvas (420px wide)"]
-    B --> C["Crimson Backdrop & Frame Keying"]
-    C --> D["Unsharp Facial Contrast & Hair Preservation"]
-    D --> E["3D Head & Shoulders Depth Envelope"]
-    E --> F["Ordered Stipple Point Cloud (160k pts)"]
-    F --> G["WebGL2 Vertex & Fragment Shaders"]
-    H["Pointer Move, Velocity & Click"] --> I["Spring-Damper Physics + Ripple Buffer + Orbital Spin"]
-    I --> G
-    G --> J["Interactive 3D Stipple Portrait + 2 Orbital Rings"]
-```
-
-- **Intro Cloud Assembly (`~1.85s`):** Particles initialize on scattered 3D spherical coordinates (`aScatterPos`) and ease-out into the portrait relief (`aTargetPos`).
-- **Z-Axis Depth Breathing & Head-Turn:** Points gently oscillate along `z` while damped pointer tracking drives 3D perspective rotation (`rotateY ±14°`, `rotateX ±8°`).
-- **Two Tilted 3D Wireframe Orbital Rings:** Counter-rotating ivory and cyan-blue wireframe rings inclined in 3D space, reacting softly to mouse velocity.
-- **Dynamic Point-Light Relighting:** The cursor acts as a virtual 3D point light illuminating per-particle depth normals (`aNormal`).
-- **Hole-Punch Repulsion & Elastic Wobble Heal:** Particles inside `holeRadius = 0.21` are pushed outward and back in `z`, snapping back via an underdamped spring-damper loop (`stiffness = 0.088`, `damping = 0.855`).
-- **Click Ripple Shockwaves:** Pointer clicks spawn radial waves through a 4-slot `uRipples[4]` ring buffer.
-
-### 2. Scroll-Linked 3D Wireframe Artifacts (`src/components/AmbientWireframes.jsx`)
-
-A fixed, `pointer-events-none` `<canvas>` (`z-0`) renders lightweight 3D projected wireframe meshes that skip off-screen sections and pause when hidden:
-
-- **Near `02 // Skills`:** Rotating 3D icosahedron mesh.
-- **Near `03 // S&AI Open-Source Contributions`:** Orbiting 3D node-and-edge commit graph / branching tree.
-- **Near `04 // Projects`:** Rotating 3D spatial wireframe cube & grid (nodding to `SURAAG AI`).
-- **Near `05 // Quantitative Research`:** Undulating 3D mathematical sine/alpha surface wave mesh.
-
-### 3. Interactive 3D Card Tilt & Education Timeline
-
-- **`TiltCard` (`src/components/TiltCard.jsx`):** `perspective(1000px)` cursor tilt (`max ±4.5°`), radial specular border highlight, and `translateZ(12px)` inner elevation (`.tilt-elevate`) across PR cards, Project cards, WorldQuant BRAIN cards, and Achievement cards.
-- **`EducationTimeline` (`src/components/EducationTimeline.jsx`):** Scroll-linked spine fill, continuous `animate-timeline-beam` light pulse, `IntersectionObserver` reveals, `animate-ping` orbital nodes, and auto-cycling milestone spotlight.
-- **`ContactPanel` (`src/components/ContactPanel.jsx`):** One-click email copy (`sahookumar657@gmail.com`), production channel cards, quick-fill topic pills, and pre-filled `mailto:` note composer.
+### 4. Performance & Accessibility Guarantees
+- All decorative 3D canvases use `pointer-events-none` so every button, repository link, PR link, certificate, and form control remains 100% interactive.
+- Off-screen WebGL/Canvas render loops are throttled via `IntersectionObserver` and `requestAnimationFrame` to sustain smooth 60fps performance across desktop and mobile devices.
 
 ---
 
-## 9-Section Portfolio Map
+## Portfolio Sections
 
-| Section | Anchor | Highlights |
-| :--- | :--- | :--- |
-| **00 // Editorial Hero** | `#hero` | Frosted navbar, `DIPANKAR` Bodoni wordmark, 160k-point WebGL2 portrait, orbital rings |
-| **01 // About Me** | `#about` | B.Tech CSE (AI & ML) at NST ADYPU ('30), dev trajectory, GitHub/Codeforces/LinkedIn |
-| **02 // Skills** | `#skills` | Infinite tech marquee (`animate-marquee`) + 4-column matrix (`LANG`, `WEB_DEV`, `TOOLS`, `INTERESTS`) with proof links |
-| **03 // S&AI Open-Source Contributions** | `#sai-contributions` | `S-AI-Projects/git-flight-rules` — PR #67 (`R12-T037`), PR #70 (`R12-T040`), PR #69 (`R12-T039`) |
-| **04 // Projects** | `#projects` | `SURAAG AI`, `AIO (All-In-One)`, `Abhyas`, `Nirman` with 3D tilt, `Live` badges, & tech stacks |
-| **05 // Quantitative Research** | `#worldquant` | WorldQuant BRAIN Consultant Contributor + Gold, Silver, & Bronze Challenge® PDF certificates |
-| **06 // Achievements & Competitions** | `#achievements` | Vanguard Hackathon 3rd Place (`Team Syndicate IX`), SIH 2026, Codeforces, VESTRA PDF, Project Archon PDF |
-| **07 // Campus Clubs** | `#clubs` | `NST - SDC (Software Development Club)` & `Orators Club` |
-| **08 // Education** | `#education` | Scroll-driven animated timeline (`2026–2030`, `2025`, `2023`) |
-| **09 // Contact** | `#contact` | Copyable email, production channels, topic chips, & pre-filled note composer |
-
----
-
-## Project Architecture
-
-```text
-portfolllio/
-├── public/
-│   ├── achievements/
-│   │   └── vanguard-winners.jpg        # Vanguard Hackathon 3rd Place banner
-│   ├── certificates/
-│   │   ├── archon.pdf                  # Project Archon (NST-SDC) certificate
-│   │   ├── vestra-certificate.pdf      # VESTRA: The Last Market certificate
-│   │   ├── worldquant-gold.pdf         # WorldQuant Challenge® Gold Level
-│   │   ├── worldquant-silver.pdf       # WorldQuant Challenge® Silver Level
-│   │   └── worldquant-bronze.pdf       # WorldQuant Challenge® Bronze Level
-│   └── portrait.jpg                    # Source portrait processed into WebGL2 point cloud
-├── src/
-│   ├── components/
-│   │   ├── AmbientWireframes.jsx       # Scroll-linked 3D wireframe background meshes
-│   │   ├── ContactPanel.jsx            # Split-panel email copy & mailto composer
-│   │   ├── EducationTimeline.jsx       # Scroll-driven timeline with light beam & orbital nodes
-│   │   ├── Icons.jsx                   # Crisp inline SVG brand & UI icons
-│   │   ├── PortfolioSections.jsx       # Modular 9-section layout (01–09)
-│   │   ├── TiltCard.jsx                # Hardware-accelerated 3D perspective tilt wrapper
-│   │   └── ValenteHero.jsx             # Raw WebGL2 GLSL 300 es engine + orbital rings
-│   ├── data/
-│   │   └── portfolio.js                # Central CONFIG, skills, PRs, projects, & credentials
-│   ├── App.jsx                         # Root composition
-│   ├── index.css                       # Tailwind v4, typography, marquee & beam keyframes
-│   └── main.jsx                        # React 19 entry point
-├── index.html                          # Google Fonts (Bodoni Moda, Inter, IBM Plex Mono)
-├── package.json
-└── vite.config.js                      # Vite + React + @tailwindcss/vite
-```
+1. **01 // About Me** — Academic background (B.Tech CSE — AI & ML, Newton School of Technology, ADYPU, Batch of 2030) and software engineering trajectory (`Python`, `HTML5`, `CSS3`, `JavaScript`, `Go`, `Apache Superset`).
+2. **02 // Skills** — Categorized technical matrix (`LANGUAGES`, `FRONTEND & WEB`, `TOOLS & PLATFORMS`, `CORE INTERESTS`) with proficiency tags and direct proof links.
+3. **03 // S&AI Open-Source Contributions** — Contributions to [`S-AI-Projects/git-flight-rules`](https://github.com/S-AI-Projects/git-flight-rules) (`@Dipankar0111`):
+   - **PR #67 (`R12-T037`)** — Precondition clarification, three-way divergence diagnosis, and isolated verification (`work/R12-T037/check.py`) for `git rm --cached`.
+   - **PR #70 (`R12-T040`)** — Worked state-prediction exercise and bare-remote verification (`work/R12-T040/check.py`) for local and remote tag deletion.
+   - **PR #69 (`R12-T039`)** — Prerequisite checklist, diff visibility workflows, and isolated pathspec stashing verification (`work/R12-T039/check.py`) for `git stash push <pathspec>...`.
+4. **04 // Projects** —
+   - **[SURAAG AI](https://suraag-sih.vercel.app/)** (`Three.js`, `JavaScript`, `HTML5`, `CSS3`) — 3D crime-scene reconstruction simulator & investigation platform (Team Syndicate IX, Smart India Hackathon).
+   - **[AIO (All-In-One)](https://aio-five-sand.vercel.app/)** (`JavaScript`, `Groq API`, `HTML5`, `CSS3`) — Groq-powered AI assistant, Snap-to-Notes pipeline, to-do list, notepad, and calendar workspace.
+   - **[Abhyas](https://abhyas-gilt.vercel.app/)** (`HTML5`, `CSS3`, `JavaScript`) — Consolidated chapter notes and chapter-wise mock test platform.
+   - **[Nirman (Trip With Me)](https://nirman-five.vercel.app/)** (`HTML5`, `CSS3`) — Pure semantic HTML5 and CSS3 travel showcase website.
+5. **05 // Quantitative Research** — [WorldQuant BRAIN](https://platform.worldquantbrain.com/profile/performance) FASTEXPR alpha signal research (Gold, Silver, and Bronze accomplishment levels).
+6. **06 // Achievements & Competitions** — Vanguard Hackathon 3rd Place Winner (Campus-Wide, Team Syndicate IX), Smart India Hackathon 2026, Codeforces, VESTRA: The Last Market — Earth 2080, and Project Archon.
+7. **07 // Campus Clubs** — Active member of **NST - SDC (Software Development Club)** and **Orators Club**.
+8. **08 // Education** — Scroll-linked animated academic timeline (`2026–2030`, `2025`, `2023`).
+9. **09 // Contact** — Direct emails, verified developer profiles, and interactive contact form.
 
 ---
 
-## Local Setup & Commands
+## Tech Stack
+
+- **Frontend:** React, Vite, Tailwind CSS
+- **3D & Graphics:** Raw WebGL2, Three.js, HTML5 Canvas
+- **Deployment:** Vercel
+
+---
+
+## Local Setup
 
 ```bash
-# 1. Clone the repository
+# Clone the repository
 git clone https://github.com/Dipankar0111/Portfolio.git
 cd Portfolio
 
-# 2. Install dependencies
+# Install dependencies
 npm install
 
-# 3. Start development server
+# Start development server
 npm run dev
 
-# 4. Build production bundle
+# Build production bundle
 npm run build
 ```
-
----
-
-<div align="center">
-
-**Kumar Dipankar Sahoo** · B.Tech CSE (AI & ML), Newton School of Technology, ADYPU (2026–2030)
-
-[GitHub](https://github.com/Dipankar0111) · [LinkedIn](https://www.linkedin.com/in/kumar-dipankar-sahoo-6805a6422) · [Codeforces](https://codeforces.com/profile/Kumar_Sahoo1) · [WorldQuant BRAIN](https://platform.worldquantbrain.com/profile/performance)
-
-</div>
