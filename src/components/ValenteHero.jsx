@@ -859,16 +859,10 @@ export default function ValenteHero() {
 
         <nav className="flex items-center gap-5 md:gap-7 text-[11px] uppercase tracking-[0.1em] font-mono-ui">
           <a
-            href="#projects"
+            href="#about"
             className="text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
           >
-            PROJECTS <span className="text-[#777777]">({CONFIG.workCount})</span>
-          </a>
-          <a
-            href="#sai-contributions"
-            className="hidden sm:inline text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
-          >
-            S&amp;AI PRs
+            ABOUT
           </a>
           <a
             href="#skills"
@@ -877,10 +871,16 @@ export default function ValenteHero() {
             SKILLS
           </a>
           <a
-            href="#about"
+            href="#sai-contributions"
+            className="hidden sm:inline text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
+          >
+            S&amp;AI PRs
+          </a>
+          <a
+            href="#projects"
             className="text-[#C8C4BC] hover:text-[#F2EFE9] transition-colors"
           >
-            ABOUT
+            PROJECTS <span className="text-[#777777]">({CONFIG.workCount})</span>
           </a>
           <a
             href="#contact"
