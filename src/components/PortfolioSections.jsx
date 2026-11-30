@@ -311,18 +311,23 @@ export default function PortfolioSections() {
               {SAI_CONTRIBUTIONS.repoName}
             </ExternalLink>
           </div>
-          <div className="flex items-center gap-2">
-            <GitHubIcon className="w-4 h-4 text-[#EAE6DF]" />
-            <span className="font-mono-ui text-xs text-[#9A968E] uppercase tracking-[0.08em]">
-              GitHub Handle:
+          <div className="flex items-center gap-4">
+            <span className="rounded border border-[#10B981]/40 bg-[#10B981]/10 px-2.5 py-1 font-mono-ui text-[10px] uppercase tracking-[0.08em] text-[#6EE7B7]">
+              {SAI_CONTRIBUTIONS.pullRequests.length} / {SAI_CONTRIBUTIONS.pullRequests.length} PRs Verified
             </span>
-            <ExternalLink href={SAI_CONTRIBUTIONS.githubUrl}>
-              {SAI_CONTRIBUTIONS.githubHandle}
-            </ExternalLink>
+            <div className="flex items-center gap-2">
+              <GitHubIcon className="w-4 h-4 text-[#EAE6DF]" />
+              <span className="font-mono-ui text-xs text-[#9A968E] uppercase tracking-[0.08em]">
+                GitHub Handle:
+              </span>
+              <ExternalLink href={SAI_CONTRIBUTIONS.githubUrl}>
+                {SAI_CONTRIBUTIONS.githubHandle}
+              </ExternalLink>
+            </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {SAI_CONTRIBUTIONS.pullRequests.map((pr) => (
             <TiltCard
               key={pr.label}
@@ -422,7 +427,20 @@ export default function PortfolioSections() {
                   <span className="font-medium text-[#EAE6DF]">{project.role}</span>
                 </div>
 
-                <p className="text-sm leading-[1.75] text-[#D8D4CC]">{project.summary}</p>
+                <div className="space-y-2.5 text-sm leading-[1.7] text-[#D8D4CC]">
+                  <div>
+                    <span className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E] block mb-0.5">
+                      Problem Statement
+                    </span>
+                    <p>{project.problem}</p>
+                  </div>
+                  <div>
+                    <span className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E] block mb-0.5">
+                      Solution Architecture
+                    </span>
+                    <p>{project.architecture}</p>
+                  </div>
+                </div>
 
                 <div className="tilt-elevate pt-1">
                   <p className="font-mono-ui text-[11px] uppercase tracking-[0.1em] text-[#9A968E] mb-2">
